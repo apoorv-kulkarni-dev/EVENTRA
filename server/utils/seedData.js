@@ -73,7 +73,8 @@ const seedSupabase = async () => {
       .select('id', { count: 'exact', head: true });
 
     if (error) {
-      console.warn('[Supabase Seed] Could not inspect events table (run supabase/schema.sql first):', error.message);
+      const errDetail = error.message || error.details || error.code || JSON.stringify(error);
+      console.warn('[Supabase Seed] Could not inspect events table:', errDetail);
       return;
     }
 

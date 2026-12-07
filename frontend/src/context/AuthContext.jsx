@@ -97,12 +97,41 @@ export const AuthProvider = ({ children }) => {
     const syncSupabaseSession = async (session) => {
       if (!session?.access_token || !isMounted) return;
       try {
-        const res = await fetch(`${API_BASE}/auth/me`, {
-          headers: { Authorization: `Bearer ${session.access_token}` }
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!isMounted || !data?.user) return;
+        let resolvedUser = null;
+        try {
+          const res = await fetch(`${API_BASE}/auth/me`, {
+            headers: { Authorization: `Bearer ${session.access_token}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            resolvedUser = data?.user || null;
+          }
+        } catch {
+          // Fall back to direct Supabase profile lookup below
+        }
+
+        if (!resolvedUser && session.user?.id && supabase) {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('id, name, email, role, roll, dept, phone')
+            .eq('id', session.user.id)
+            .maybeSingle();
+
+          if (profile) {
+            resolvedUser = {
+              id: String(profile.id),
+              _id: String(profile.id),
+              email: profile.email || session.user.email,
+              role: profile.role || 'user',
+              name: profile.name || session.user.user_metadata?.full_name || session.user.email,
+              roll: profile.roll || '',
+              dept: profile.dept || '',
+              phone: profile.phone || ''
+            };
+          }
+        }
+
+        if (!isMounted || !resolvedUser) return;
 
         const oauthPortal =
           typeof window !== 'undefined' ? sessionStorage.getItem('evntra_oauth_portal') : null;
@@ -110,7 +139,7 @@ export const AuthProvider = ({ children }) => {
           typeof window !== 'undefined' && window.location.pathname.startsWith('/owner');
         const requestedOwnerPortal = oauthPortal === 'owner' || onOwnerRoute;
 
-        if (requestedOwnerPortal && data.user.role !== 'owner') {
+        if (requestedOwnerPortal && resolvedUser.role !== 'owner') {
           if (typeof window !== 'undefined') {
             sessionStorage.removeItem('evntra_oauth_portal');
           }
@@ -126,10 +155,10 @@ export const AuthProvider = ({ children }) => {
           sessionStorage.removeItem('evntra_oauth_portal');
         }
 
-        if (data.user.role === 'owner') {
-          persistOwner({ ...data.user, college: 'ZEAL Zibacar' }, session.access_token);
-        } else if (data.user.role === 'user') {
-          persistStudent(data.user, session.access_token);
+        if (resolvedUser.role === 'owner') {
+          persistOwner({ ...resolvedUser, college: 'ZEAL Zibacar' }, session.access_token);
+        } else if (resolvedUser.role === 'user') {
+          persistStudent(resolvedUser, session.access_token);
         }
         cleanOAuthParamsIfRoot();
       } catch {

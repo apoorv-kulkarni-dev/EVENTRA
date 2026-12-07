@@ -226,7 +226,7 @@ const OwnerLogin = () => {
                 </div>
                 <div className="qc-body">
                   {isSupabaseConfigured ? (
-                    <p>Owner Email: <code className="mono-text">apoorvkulkarni57@gmail.com</code> (Sign in with Google or your owner passcode)</p>
+                    <p>Owner Email: <code className="mono-text">apoorvkulkarni57@gmail.com</code> — click <strong>Continue with Google (Owner)</strong> above for Google Sign-In, or enter your EVNTRA passcode below (not your Gmail password).</p>
                   ) : (
                     <p>Email: <code className="mono-text">apoorvkulkarni57@gmail.com</code> &bull; Pass: <code className="mono-text">123456</code></p>
                   )}

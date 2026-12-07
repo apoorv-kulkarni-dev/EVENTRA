@@ -10,6 +10,7 @@ const {
   supabaseAdmin,
   supabasePublic,
   createUserScopedSupabaseClient,
+  fetchProfileForUser,
   isSupabaseConfigured,
   isSupabaseAdminConfigured
 } = require('../utils/supabaseClient');
@@ -220,15 +221,7 @@ router.post('/login', async (req, res) => {
         return res.status(401).json({ error: signInErr?.message || 'Invalid email or password' });
       }
 
-      const profileReader = isSupabaseAdminConfigured
-        ? supabaseAdmin
-        : createUserScopedSupabaseClient(signInData.session.access_token);
-
-      const { data: profile } = await profileReader
-        .from('profiles')
-        .select('id, name, email, role, roll, dept, phone')
-        .eq('id', signInData.user.id)
-        .maybeSingle();
+      const { profile } = await fetchProfileForUser(signInData.user.id, signInData.session.access_token);
 
       const role = profile?.role || 'user';
       if (role !== 'user') {
@@ -301,15 +294,7 @@ router.post('/owner-login', async (req, res) => {
         return res.status(401).json({ error: 'Invalid owner credentials' });
       }
 
-      const profileReader = isSupabaseAdminConfigured
-        ? supabaseAdmin
-        : createUserScopedSupabaseClient(signInData.session.access_token);
-
-      const { data: profile } = await profileReader
-        .from('profiles')
-        .select('id, name, email, role, roll, dept, phone')
-        .eq('id', signInData.user.id)
-        .maybeSingle();
+      const { profile } = await fetchProfileForUser(signInData.user.id, signInData.session.access_token);
 
       if (!profile || profile.role !== 'owner') {
         return res.status(403).json({
@@ -530,9 +515,9 @@ router.put('/profile', verifyToken, async (req, res) => {
     };
 
     if (isSupabaseConfigured) {
-      const client = isSupabaseAdminConfigured
-        ? supabaseAdmin
-        : createUserScopedSupabaseClient(req.accessToken);
+      const client = req.accessToken
+        ? createUserScopedSupabaseClient(req.accessToken)
+        : supabaseAdmin;
 
       const { data: updated, error } = await client
         .from('profiles')
@@ -588,15 +573,17 @@ router.post('/change-password', verifyToken, async (req, res) => {
         return res.status(401).json({ error: 'Current password is incorrect' });
       }
 
-      if (isSupabaseAdminConfigured && supabaseAdmin) {
+      const scoped = req.accessToken ? createUserScopedSupabaseClient(req.accessToken) : null;
+      if (scoped) {
+        const { error: updErr } = await scoped.auth.updateUser({ password: newPassword });
+        if (updErr) return res.status(400).json({ error: updErr.message });
+      } else if (isSupabaseAdminConfigured && supabaseAdmin) {
         const { error: updErr } = await supabaseAdmin.auth.admin.updateUserById(req.user.id, {
           password: newPassword
         });
         if (updErr) return res.status(400).json({ error: updErr.message });
       } else {
-        const scoped = createUserScopedSupabaseClient(req.accessToken);
-        const { error: updErr } = await scoped.auth.updateUser({ password: newPassword });
-        if (updErr) return res.status(400).json({ error: updErr.message });
+        return res.status(400).json({ error: 'Unable to update password without active session' });
       }
       return res.status(200).json({ message: 'Password updated successfully' });
     }

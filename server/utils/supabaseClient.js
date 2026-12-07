@@ -42,10 +42,48 @@ const createUserScopedSupabaseClient = (accessToken) => {
   });
 };
 
-// Picks admin client if service_role is available, otherwise user-scoped RLS client
+// Prefer caller's RLS-scoped JWT client when authenticated, or anon client for public reads,
+// so routes continue working under Supabase RLS even if a service_role env key is invalid/absent.
 const getSupabaseClientForRequest = (accessToken) => {
+  if (accessToken && hasAnonKey) {
+    return createUserScopedSupabaseClient(accessToken);
+  }
+  if (!accessToken && supabasePublic) {
+    return supabasePublic;
+  }
   if (isSupabaseAdminConfigured && supabaseAdmin) return supabaseAdmin;
   return createUserScopedSupabaseClient(accessToken);
+};
+
+// Fetches a user's authoritative RBAC profile using their JWT-scoped client first (RLS: auth.uid() = id),
+// falling back to supabaseAdmin only if needed.
+const fetchProfileForUser = async (userId, accessToken) => {
+  const candidates = [];
+  if (accessToken) {
+    const scoped = createUserScopedSupabaseClient(accessToken);
+    if (scoped) candidates.push(scoped);
+  }
+  if (isSupabaseAdminConfigured && supabaseAdmin) {
+    candidates.push(supabaseAdmin);
+  }
+
+  let lastError = null;
+  for (const client of candidates) {
+    const { data, error } = await client
+      .from('profiles')
+      .select('id, name, email, role, roll, dept, phone')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (!error && data) {
+      return { profile: data, error: null };
+    }
+    if (error) {
+      lastError = error;
+    }
+  }
+
+  return { profile: null, error: lastError };
 };
 
 module.exports = {
@@ -53,6 +91,7 @@ module.exports = {
   supabasePublic,
   createUserScopedSupabaseClient,
   getSupabaseClientForRequest,
+  fetchProfileForUser,
   isSupabaseConfigured,
   isSupabaseAdminConfigured
 };

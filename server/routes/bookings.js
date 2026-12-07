@@ -488,16 +488,25 @@ router.get('/verify-status/:passCode', optionalAuth, async (req, res) => {
         });
       }
 
-      const reader =
-        isSupabaseAdminConfigured && supabaseAdmin
-          ? supabaseAdmin
-          : getSupabaseClientForRequest(req.accessToken);
+      const reader = isAuthenticatedUser
+        ? getSupabaseClientForRequest(req.accessToken)
+        : supabaseAdmin;
 
-      const { data: found } = await reader
+      const { data: found, error: lookupErr } = await reader
         .from('bookings')
         .select('*, events(*)')
         .ilike('pass_code', rawCode)
         .maybeSingle();
+
+      if (lookupErr && !isAuthenticatedUser) {
+        return res.status(200).json({
+          valid: null,
+          requiresLoginToVerify: true,
+          passCode: rawCode,
+          accessLevel: 'login_required',
+          message: 'Pass detected. Sign in with a Student or Coordinator account to verify this Supabase pass.'
+        });
+      }
 
       booking = found || null;
     } else if (mongoose.connection.readyState === 1) {

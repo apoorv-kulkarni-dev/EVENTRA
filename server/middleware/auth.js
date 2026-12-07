@@ -6,8 +6,8 @@ const {
   supabaseAdmin,
   supabasePublic,
   createUserScopedSupabaseClient,
-  isSupabaseConfigured,
-  isSupabaseAdminConfigured
+  fetchProfileForUser,
+  isSupabaseConfigured
 } = require('../utils/supabaseClient');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'evntra_jwt_secret_key_2026_zeal_zibacar_midnight';
@@ -75,24 +75,16 @@ const resolveAuthUser = async (token) => {
   // 2. Fallback: Verify Supabase Auth Access Token when Supabase is configured
   if (isSupabaseConfigured && (supabasePublic || supabaseAdmin)) {
     try {
-      const authVerifier = supabaseAdmin || supabasePublic;
+      const authVerifier = supabasePublic || supabaseAdmin;
       const { data: authData, error: authErr } = await authVerifier.auth.getUser(token);
       if (authErr || !authData?.user) {
         return { status: 401, error: 'Invalid or expired authentication token' };
       }
 
       const sbUser = authData.user;
-      const profileReader = isSupabaseAdminConfigured
-        ? supabaseAdmin
-        : createUserScopedSupabaseClient(token);
+      const { profile, error: profErr } = await fetchProfileForUser(sbUser.id, token);
 
-      const { data: profile, error: profErr } = await profileReader
-        .from('profiles')
-        .select('id, name, email, role, roll, dept, phone')
-        .eq('id', sbUser.id)
-        .maybeSingle();
-
-      if (profErr) {
+      if (profErr && !profile) {
         return { status: 401, error: 'Failed to load user profile role' };
       }
 
