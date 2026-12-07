@@ -4,7 +4,8 @@ const resolveConfiguredBackendUrl = () => {
 
   const currentHost = window.location.hostname;
   const isBrowserLocal = currentHost === 'localhost' || currentHost === '127.0.0.1';
-  if (!isBrowserLocal) {
+  const isHttpLan = window.location.protocol === 'http:' && !isBrowserLocal;
+  if (isHttpLan) {
     try {
       const parsed = new URL(configured);
       if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') {
