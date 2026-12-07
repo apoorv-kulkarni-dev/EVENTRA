@@ -501,15 +501,7 @@ const OwnerDashboard = () => {
                   const evId = event._id || event.id;
                   const regCount = allBookings.filter(r => (r.event?._id || r.event) === evId).length;
 
-                  const handleToggleSound = () => {
-    const next = setNotificationSoundEnabled(!soundEnabled);
-    setSoundEnabled(next);
-    if (next) {
-      playBookingNotificationSound({ force: true });
-    }
-  };
-
-  return (
+                  return (
                     <tr key={evId}>
                       <td>
                         <div className="table-event-cell">
@@ -640,15 +632,8 @@ const OwnerDashboard = () => {
                 {filteredRegistrations.length > 0 ? (
                   filteredRegistrations.map(reg => {
                     const ev = reg.event || events.find(e => (e._id || e.id) === reg.event) || { title: 'Campus Event' };
-                    const handleToggleSound = () => {
-    const next = setNotificationSoundEnabled(!soundEnabled);
-    setSoundEnabled(next);
-    if (next) {
-      playBookingNotificationSound({ force: true });
-    }
-  };
 
-  return (
+                    return (
                       <tr key={reg._id || reg.id}>
                         <td>
                           <div>
