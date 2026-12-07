@@ -9,8 +9,10 @@ export const SocketProvider = ({ children }) => {
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
+    const isHttpsOrigin =
+      typeof window !== 'undefined' && window.location.protocol === 'https:';
     const newSocket = io(SOCKET_SERVER_URL, {
-      transports: ['websocket', 'polling'],
+      transports: isHttpsOrigin ? ['websocket'] : ['websocket', 'polling'],
       reconnectionAttempts: 10,
       reconnectionDelay: 2000
     });

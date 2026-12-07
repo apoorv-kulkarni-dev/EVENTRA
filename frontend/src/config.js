@@ -1,5 +1,18 @@
+const configuredRawBackend = (import.meta.env.VITE_BACKEND_URL || '').trim().replace(/\/+$/, '');
+const hasExplicitBackendUrl = Boolean(configuredRawBackend);
+
 const resolveConfiguredBackendUrl = () => {
-  const configured = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:5001').replace(/\/+$/, '');
+  if (!hasExplicitBackendUrl) {
+    if (
+      typeof window !== 'undefined' &&
+      !import.meta.env.DEV &&
+      window.location.protocol === 'https:'
+    ) {
+      return window.location.origin.replace(/\/+$/, '');
+    }
+  }
+
+  const configured = configuredRawBackend || 'http://localhost:5001';
   if (typeof window === 'undefined') return configured;
 
   const currentHost = window.location.hostname;
@@ -20,13 +33,15 @@ const resolveConfiguredBackendUrl = () => {
 };
 
 const rawBackendUrl = resolveConfiguredBackendUrl();
-const useDevProxy = import.meta.env.DEV && !import.meta.env.VITE_API_URL;
-const browserOrigin = typeof window !== 'undefined' ? window.location.origin : rawBackendUrl;
+const browserOrigin = typeof window !== 'undefined' ? window.location.origin.replace(/\/+$/, '') : rawBackendUrl;
+const useSameOriginApi =
+  !import.meta.env.VITE_API_URL &&
+  ((import.meta.env.DEV) || (!hasExplicitBackendUrl && typeof window !== 'undefined' && window.location.protocol === 'https:'));
 
 export const BACKEND_URL = rawBackendUrl;
 export const API_BASE = (
   import.meta.env.VITE_API_URL ||
-  (useDevProxy ? '/api' : `${rawBackendUrl}/api`)
+  (useSameOriginApi ? '/api' : `${rawBackendUrl}/api`)
 ).replace(/\/+$/, '');
 
 export const SOCKET_SERVER_URL = (

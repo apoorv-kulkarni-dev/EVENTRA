@@ -26,9 +26,22 @@ const server = http.createServer(app);
 const PORT = Number(process.env.PORT) || 5001;
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/gather';
 const RAW_CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:3000';
-const ALLOWED_ORIGINS = RAW_CLIENT_ORIGIN.split(',')
-  .map((o) => o.trim().replace(/\/+$/, ''))
-  .filter(Boolean);
+const VERCEL_ORIGINS = [
+  process.env.VERCEL_URL,
+  process.env.VERCEL_BRANCH_URL,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+]
+  .filter(Boolean)
+  .map((host) => `https://${host.replace(/^https?:\/\//, '').replace(/\/+$/, '')}`);
+
+const ALLOWED_ORIGINS = Array.from(
+  new Set([
+    ...RAW_CLIENT_ORIGIN.split(',')
+      .map((o) => o.trim().replace(/\/+$/, ''))
+      .filter(Boolean),
+    ...VERCEL_ORIGINS
+  ])
+);
 
 const isLocalOrPrivateOrigin = (origin) => {
   try {
@@ -176,47 +189,57 @@ if (isSupabaseConfigured) {
   seedSupabase();
 }
 
-mongoose.connect(MONGODB_URI, {
-  serverSelectionTimeoutMS: 2000
-})
-  .then(async () => {
-    console.log(`[MongoDB] Successfully connected to live database: ${MONGODB_URI}`);
-    await seedDatabase();
+const shouldConnectMongo =
+  !isSupabaseConfigured ||
+  (process.env.MONGODB_URI && !/127\.0\.0\.1|localhost/i.test(process.env.MONGODB_URI));
+
+if (shouldConnectMongo) {
+  mongoose.connect(MONGODB_URI, {
+    serverSelectionTimeoutMS: 2000
   })
-  .catch((err) => {
-    if (!isSupabaseConfigured) {
-      console.warn(`[MongoDB] Note: Live MongoDB connection unavailable (${err.message}). In-Memory database store active with 29 ZEAL Zibacar campus events.`);
+    .then(async () => {
+      console.log(`[MongoDB] Successfully connected to live database: ${MONGODB_URI}`);
+      await seedDatabase();
+    })
+    .catch((err) => {
+      if (!isSupabaseConfigured) {
+        console.warn(`[MongoDB] Note: Live MongoDB connection unavailable (${err.message}). In-Memory database store active with 29 ZEAL Zibacar campus events.`);
+      }
+    });
+}
+
+// Server Listen with clear port conflict reporting
+if (!process.env.VERCEL) {
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      if (process.env.ALLOW_PORT_FALLBACK === 'true') {
+        const nextPort = Number(PORT) + 1;
+        console.warn(`[Server] Port ${PORT} in use. Trying fallback port ${nextPort}...`);
+        server.listen(nextPort);
+        return;
+      }
+      console.error(`\n[Server Error] Port ${PORT} is already in use.`);
+      console.error(`Stop the other process using port ${PORT}, or set a different PORT in server/.env (and matching VITE_BACKEND_URL in frontend/.env).\n`);
+      process.exit(1);
+    } else {
+      console.error('[Server] Unexpected server error:', err);
     }
   });
 
-// Server Listen with clear port conflict reporting
-server.on('error', (err) => {
-  if (err.code === 'EADDRINUSE') {
-    if (process.env.ALLOW_PORT_FALLBACK === 'true') {
-      const nextPort = Number(PORT) + 1;
-      console.warn(`[Server] Port ${PORT} in use. Trying fallback port ${nextPort}...`);
-      server.listen(nextPort);
-      return;
+  server.listen(PORT, () => {
+    const actualPort = server.address()?.port || PORT;
+    const lanList = getLanInterfaces().filter((n) => !n.isVirtual);
+    console.log(`\n======================================================`);
+    console.log(`🚀 EVNTRA Express + Socket.IO Server running on port ${actualPort}`);
+    console.log(`📡 Health Check: http://localhost:${actualPort}/api/health`);
+    if (lanList.length > 0) {
+      console.log(`📱 Smartphone LAN IPs: ${lanList.map((n) => `${n.address} (${n.name})`).join(', ')}`);
     }
-    console.error(`\n[Server Error] Port ${PORT} is already in use.`);
-    console.error(`Stop the other process using port ${PORT}, or set a different PORT in server/.env (and matching VITE_BACKEND_URL in frontend/.env).\n`);
-    process.exit(1);
-  } else {
-    console.error('[Server] Unexpected server error:', err);
-  }
-});
+    console.log(`🌐 Allowed Client Origin: ${RAW_CLIENT_ORIGIN}`);
+    console.log(`🔌 Socket.IO: Real-Time Instant Notification Active`);
+    console.log(`💾 Database: MongoDB with In-Memory Resilience Fallback`);
+    console.log(`======================================================\n`);
+  });
+}
 
-server.listen(PORT, () => {
-  const actualPort = server.address()?.port || PORT;
-  const lanList = getLanInterfaces().filter((n) => !n.isVirtual);
-  console.log(`\n======================================================`);
-  console.log(`🚀 EVNTRA Express + Socket.IO Server running on port ${actualPort}`);
-  console.log(`📡 Health Check: http://localhost:${actualPort}/api/health`);
-  if (lanList.length > 0) {
-    console.log(`📱 Smartphone LAN IPs: ${lanList.map((n) => `${n.address} (${n.name})`).join(', ')}`);
-  }
-  console.log(`🌐 Allowed Client Origin: ${RAW_CLIENT_ORIGIN}`);
-  console.log(`🔌 Socket.IO: Real-Time Instant Notification Active`);
-  console.log(`💾 Database: MongoDB with In-Memory Resilience Fallback`);
-  console.log(`======================================================\n`);
-});
+module.exports = server;
