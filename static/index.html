@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gather — Event Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <circle cx="8" cy="15" r="1"></circle>
+              <circle cx="12" cy="15" r="1"></circle>
+              <circle cx="16" cy="15" r="1"></circle>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">Gather</span>
+            <span class="brand-badge">Organizer Dashboard</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="status-indicator" id="dbStatusBadge" title="Database status">
+          <span class="pulse-dot"></span>
+          <span id="dbStatusText">Connecting...</span>
+        </div>
+        <a href="/docs" target="_blank" class="btn btn-secondary btn-sm" title="FastAPI Swagger Documentation">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <span>Swagger API</span>
+        </a>
+        <button id="btnOpenCreateEvent" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Create Event</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Metrics Overview -->
+      <section class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-label">Total Events</span>
+            <span class="metric-icon metric-purple">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </span>
+          </div>
+          <div class="metric-value" id="metricTotalEvents">0</div>
+          <div class="metric-subtext">Active organizer listings</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-label">Total Registrations</span>
+            <span class="metric-icon metric-emerald">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </span>
+          </div>
+          <div class="metric-value" id="metricTotalRegistrations">0</div>
+          <div class="metric-subtext">Confirmed attendees</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-label">Spots Available</span>
+            <span class="metric-icon metric-blue">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </span>
+          </div>
+          <div class="metric-value" id="metricSpotsAvailable">0</div>
+          <div class="metric-subtext">Remaining capacity across events</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="metric-label">Average Capacity</span>
+            <span class="metric-icon metric-amber">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+              </svg>
+            </span>
+          </div>
+          <div class="metric-value" id="metricAvgFill">0%</div>
+          <div class="metric-subtext">Overall seat fill rate</div>
+        </div>
+      </section>
+
+      <!-- Filter and Search Toolbar -->
+      <section class="toolbar">
+        <div class="search-box">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Search events by title, description or location..." />
+          <button id="btnClearSearch" class="btn-clear hidden" title="Clear search">×</button>
+        </div>
+
+        <div class="category-filters" id="categoryFilters">
+          <button class="filter-pill active" data-category="All">All</button>
+          <button class="filter-pill" data-category="Tech">Tech</button>
+          <button class="filter-pill" data-category="Design">Design</button>
+          <button class="filter-pill" data-category="Business">Business</button>
+          <button class="filter-pill" data-category="Music">Music</button>
+          <button class="filter-pill" data-category="Workshop">Workshop</button>
+        </div>
+
+        <div class="sort-box">
+          <label for="sortSelect">Sort:</label>
+          <select id="sortSelect" class="form-select-sm">
+            <option value="newest">Newest First</option>
+            <option value="date">Event Date</option>
+            <option value="remaining">Most Spots Left</option>
+            <option value="title">Title (A-Z)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Events Listing Grid -->
+      <section class="events-section">
+        <div class="section-header">
+          <h2 class="section-title">Events List</h2>
+          <span class="results-count" id="resultsCount">Loading events...</span>
+        </div>
+
+        <div class="events-grid" id="eventsGrid">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state hidden" id="emptyState">
+          <div class="empty-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <circle cx="12" cy="15" r="2"></circle>
+            </svg>
+          </div>
+          <h3>No events found</h3>
+          <p>No matching events match your search or filter. Create a new event to get started.</p>
+          <button id="btnEmptyCreate" class="btn btn-primary">+ Create Your First Event</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div>Gather &copy; 2026. Built with FastAPI &amp; MongoDB.</div>
+      <div class="footer-links">
+        <a href="/docs" target="_blank">Interactive API Docs</a>
+        <span>&bull;</span>
+        <a href="/api/health" target="_blank">Health Status</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: Create Event -->
+  <div class="modal-backdrop hidden" id="modalCreateEvent">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3>Create New Event</h3>
+          <p>Add a new gathering, conference, or workshop to your organizer dashboard.</p>
+        </div>
+        <button class="modal-close" id="btnCloseCreateModal">&times;</button>
+      </div>
+
+      <form id="formCreateEvent" class="modal-form">
+        <div class="form-group">
+          <label for="createTitle">Event Title <span class="required">*</span></label>
+          <input type="text" id="createTitle" required placeholder="e.g. Next-Gen AI Builders Summit" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="createCategory">Category <span class="required">*</span></label>
+            <select id="createCategory" required>
+              <option value="Tech">Tech</option>
+              <option value="Design">Design</option>
+              <option value="Business">Business</option>
+              <option value="Music">Music</option>
+              <option value="Workshop">Workshop</option>
+              <option value="Networking">Networking</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="createPrice">Ticket Price ($) <span class="required">*</span></label>
+            <input type="number" id="createPrice" min="0" step="0.01" value="0.00" required
+              placeholder="0.00 for Free" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="createDate">Event Date <span class="required">*</span></label>
+            <input type="date" id="createDate" required />
+          </div>
+          <div class="form-group">
+            <label for="createTime">Time</label>
+            <input type="text" id="createTime" value="10:00 AM" placeholder="e.g. 10:00 AM or 18:30" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="createCapacity">Total Capacity <span class="required">*</span></label>
+            <input type="number" id="createCapacity" min="1" max="50000" value="50" required />
+          </div>
+          <div class="form-group">
+            <label for="createLocation">Location / Venue <span class="required">*</span></label>
+            <input type="text" id="createLocation" required placeholder="e.g. SF Center or Zoom Link" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="createImageUrl">Cover Image URL (optional)</label>
+          <input type="url" id="createImageUrl" placeholder="https://images.unsplash.com/..." />
+        </div>
+
+        <div class="form-group">
+          <label for="createDescription">Event Description</label>
+          <textarea id="createDescription" rows="3"
+            placeholder="Provide event schedule, speaker details, or guest requirements..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelCreate">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitCreate">Create Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Register Guest -->
+  <div class="modal-backdrop hidden" id="modalRegisterGuest">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3>Register Guest</h3>
+          <p id="regEventSubtitle">Reserve attendee spot</p>
+        </div>
+        <button class="modal-close" id="btnCloseRegisterModal">&times;</button>
+      </div>
+
+      <div class="event-summary-box" id="regEventSummary">
+        <!-- Event summary info rendered here -->
+      </div>
+
+      <div class="alert-box error hidden" id="regErrorAlert"></div>
+
+      <form id="formRegisterGuest" class="modal-form">
+        <input type="hidden" id="regEventId" />
+
+        <div class="form-group">
+          <label for="regGuestName">Full Name <span class="required">*</span></label>
+          <input type="text" id="regGuestName" required placeholder="e.g. Alex Morgan" />
+        </div>
+
+        <div class="form-group">
+          <label for="regGuestEmail">Email Address <span class="required">*</span></label>
+          <input type="email" id="regGuestEmail" required placeholder="alex@example.com" />
+          <span class="field-hint">Note: Duplicate email registrations for the same event are prevented.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="regGuestNotes">Special Requests / Notes (optional)</label>
+          <textarea id="regGuestNotes" rows="2"
+            placeholder="Dietary restrictions, access requirements, or questions..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelRegister">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitRegister">Confirm Registration</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Attendee List -->
+  <div class="modal-backdrop hidden" id="modalAttendees">
+    <div class="modal-panel modal-panel-lg">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 id="attendeesModalTitle">Registered Attendees</h3>
+          <p id="attendeesModalSubtitle">Attendee roster &amp; check-in details</p>
+        </div>
+        <div class="modal-header-actions">
+          <button id="btnExportCSV" class="btn btn-secondary btn-sm" title="Export attendee roster to CSV">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Export CSV</span>
+          </button>
+          <button class="modal-close" id="btnCloseAttendeesModal">&times;</button>
+        </div>
+      </div>
+
+      <div class="attendees-container">
+        <div class="attendees-table-wrapper" id="attendeesTableWrapper">
+          <table class="attendees-table">
+            <thead>
+              <tr>
+                <th>Attendee</th>
+                <th>Email</th>
+                <th>Registered At</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="attendeesTableBody">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="empty-attendees hidden" id="emptyAttendeesState">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+          </svg>
+          <p>No attendees have registered for this event yet.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+
+</html>

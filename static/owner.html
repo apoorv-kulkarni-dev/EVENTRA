@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVNTRA — Owner &amp; Organizer Command Center | ZEAL Zibacar</title>
+
+  <!-- Google Fonts: Onest & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Onest:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --background: #060813;
+      --foreground: #f4f5f8;
+      --brand: #6d4aff;
+      --brand-deep: #0f1225;
+      --brand-light: #9d80ff;
+      --brand-gradient: linear-gradient(135deg, #6d4aff 0%, #00e5ff 100%);
+      --accent-cyan: #00e5ff;
+      --accent-teal: #00f0b5;
+      --accent-rose: #ff3366;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --surface: #0a0e27;
+      --surface-card: #12183a;
+      --surface-elevated: #161e47;
+      --ink: #ffffff;
+      --ink-soft: #8f9bb3;
+      --ghost: rgba(255, 255, 255, 0.05);
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.16);
+      --radius-card: 1.25rem;
+      --radius-card-lg: 1.75rem;
+      --radius-pill: 62.5rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: "Onest", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      line-height: 1.5;
+      position: relative;
+    }
+
+    /* Ambient Background Glow */
+    .ambient-glow {
+      position: fixed;
+      top: -15vw;
+      left: 10vw;
+      width: 55vw;
+      height: 55vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(109, 74, 255, 0.15) 0%, rgba(6, 8, 19, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(80px);
+    }
+    .ambient-glow-2 {
+      position: fixed;
+      bottom: -10vw;
+      right: 5vw;
+      width: 50vw;
+      height: 50vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.1) 0%, rgba(6, 8, 19, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(90px);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--background); }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: var(--radius-pill); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--brand); }
+
+    /* Layout Shell */
+    .owner-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4rem;
+    }
+    @media (min-width: 768px) {
+      .owner-shell { padding: 2rem 2.5rem 5rem; }
+    }
+
+    /* Top Sticky Navigation */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius-card);
+      background: rgba(18, 24, 58, 0.7);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--hairline);
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .brand-icon {
+      width: 2.4rem;
+      height: 2.4rem;
+      border-radius: 0.65rem;
+      background: var(--brand-gradient);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 18px rgba(109, 74, 255, 0.5);
+    }
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+    }
+    .brand-badge {
+      font-size: 0.72rem;
+      background: rgba(109, 74, 255, 0.25);
+      border: 1px solid rgba(109, 74, 255, 0.45);
+      color: var(--brand-light);
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.35rem;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      border: none;
+    }
+    .btn-primary {
+      background: var(--brand-gradient);
+      color: #ffffff;
+      box-shadow: 0 4px 20px rgba(109, 74, 255, 0.35);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(109, 74, 255, 0.55);
+    }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--hairline-strong);
+      color: #ffffff;
+    }
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+    .btn-sm {
+      padding: 0.4rem 0.9rem;
+      font-size: 0.78rem;
+    }
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.35);
+    }
+    .btn-rose {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+    .btn-rose:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    /* Page Header */
+    .hero-header {
+      margin-bottom: 2.5rem;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--brand-light);
+      margin-bottom: 0.6rem;
+    }
+    .eyebrow-dot {
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 50%;
+      background: var(--brand);
+      box-shadow: 0 0 8px var(--brand);
+    }
+    .hero-title {
+      font-size: clamp(2rem, 3.8vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+    .hero-subtitle {
+      color: var(--ink-soft);
+      font-size: 1.02rem;
+      margin-top: 0.75rem;
+      max-width: 52rem;
+      line-height: 1.6;
+    }
+    .hero-institution-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--hairline);
+      padding: 0.4rem 0.9rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      margin-top: 1rem;
+    }
+
+    /* 4-Up KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.75rem;
+    }
+    .kpi-card {
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-card);
+      padding: 1.6rem 1.4rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(109, 74, 255, 0.4);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    }
+    .kpi-card-glow {
+      position: absolute;
+      top: -2.5rem;
+      right: -2.5rem;
+      width: 7rem;
+      height: 7rem;
+      border-radius: 50%;
+      opacity: 0.15;
+      filter: blur(28px);
+      pointer-events: none;
+    }
+    .kpi-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--ink-soft);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .kpi-icon {
+      font-size: 1.35rem;
+    }
+    .kpi-val {
+      font-size: 2.35rem;
+      font-weight: 900;
+      color: #ffffff;
+      margin: 0.6rem 0 0.2rem;
+      line-height: 1;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .kpi-sub strong {
+      color: var(--accent-teal);
+    }
+
+    /* Tabs Bar */
+    .tabs-bar {
+      display: flex;
+      gap: 0.6rem;
+      border-bottom: 1px solid var(--hairline);
+      padding-bottom: 0.85rem;
+      margin-bottom: 2rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-soft);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 0.65rem 1.3rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .tab-btn.active {
+      background: var(--brand);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(109, 74, 255, 0.4);
+    }
+    .tab-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    /* Tab Content Areas */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Analytics Grid */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 960px) {
+      .analytics-grid { grid-template-columns: 1.15fr 0.85fr; }
+    }
+
+    .analytics-panel {
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-card);
+      padding: 1.75rem;
+    }
+    .panel-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .panel-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .panel-caption {
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+    }
+
+    /* Leaderboard Items */
+    .leader-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .leader-row:last-child { border-bottom: none; }
+    .leader-rank {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--brand-light);
+      width: 1.5rem;
+    }
+    .leader-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .leader-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .leader-meta {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      margin-top: 0.2rem;
+      display: flex;
+      gap: 0.75rem;
+    }
+    .leader-bar-box {
+      width: 7rem;
+      text-align: right;
+    }
+    .leader-bar-track {
+      width: 100%;
+      height: 0.45rem;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-top: 0.35rem;
+    }
+    .leader-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--brand-gradient);
+    }
+
+    /* Category Meters */
+    .cat-meter-row {
+      margin-bottom: 1.15rem;
+    }
+    .cat-meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 0.4rem;
+    }
+    .cat-meter-name { font-weight: 600; color: #ffffff; }
+    .cat-meter-val { font-family: 'JetBrains Mono', monospace; color: var(--ink-soft); font-size: 0.82rem; }
+    .cat-meter-track {
+      width: 100%;
+      height: 0.55rem;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+    .cat-meter-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.6s ease;
+    }
+
+    /* Venue Utilization Cards */
+    .venue-card-row {
+      display: flex;
+      gap: 1rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--hairline);
+      align-items: center;
+    }
+    .venue-card-row:last-child { border-bottom: none; }
+    .venue-icon {
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: 0.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+    .venue-name { font-size: 0.9rem; font-weight: 600; color: #ffffff; }
+    .venue-sub { font-size: 0.78rem; color: var(--ink-soft); }
+
+    /* Tables */
+    .table-card {
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+    }
+    .table-toolbar {
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.015);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--hairline-strong);
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-pill);
+      width: 100%;
+      max-width: 20rem;
+    }
+    .search-input-wrap input {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      width: 100%;
+    }
+    .search-input-wrap input::placeholder { color: var(--ink-soft); }
+
+    .filter-select {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--hairline-strong);
+      color: #ffffff;
+      padding: 0.48rem 0.9rem;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.82rem;
+      outline: none;
+      cursor: pointer;
+    }
+    .filter-select option { background: #0e1438; color: #ffffff; }
+
+    .responsive-table-box {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+    .data-table th {
+      padding: 1rem 1.25rem;
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--ink-soft);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-bottom: 1px solid var(--hairline);
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: 1.05rem 1.25rem;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: middle;
+    }
+    .data-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+    .badge-purple { background: rgba(109, 74, 255, 0.2); border: 1px solid rgba(109, 74, 255, 0.4); color: #c4b5fd; }
+    .badge-cyan { background: rgba(0, 229, 255, 0.18); border: 1px solid rgba(0, 229, 255, 0.38); color: #79f2ff; }
+    .badge-emerald { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .badge-amber { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); color: #fcd34d; }
+    .badge-rose { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+    /* Modal Backdrop & Container */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(12px);
+      z-index: 1000;
+      display: none;
+      place-items: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .modal-overlay.active { display: grid; }
+    .modal-card {
+      background: #0d1233;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-card-lg);
+      width: 100%;
+      max-width: 44rem;
+      padding: 2.2rem;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.8), 0 0 40px rgba(109, 74, 255, 0.25);
+      position: relative;
+      animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes modalPop {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-close-btn {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: background 0.2s ease;
+    }
+    .modal-close-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+    /* Form Fields */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+      margin-top: 1.5rem;
+    }
+    @media (min-width: 640px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .form-span-2 { grid-column: span 2; }
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 0.75rem;
+      padding: 0.7rem 1rem;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 12px rgba(109, 74, 255, 0.4);
+    }
+    .form-select option { background: #0e1438; color: #ffffff; }
+
+    /* Toast Notification */
+    .toast-box {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: #10163a;
+      border: 1px solid var(--brand);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(109, 74, 255, 0.4);
+      padding: 0.9rem 1.4rem;
+      border-radius: var(--radius-pill);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      z-index: 2000;
+      transform: translateY(120%);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .toast-box.active {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Glow Backgrounds -->
+  <div class="ambient-glow"></div>
+  <div class="ambient-glow-2"></div>
+
+  <!-- =========================================================
+       OWNER LOGIN AUTHENTICATION GATE SCREEN
+       ========================================================= -->
+  <div id="ownerLoginGateScreen" style="min-height: 100vh; display: grid; place-items: center; padding: 2.5rem 1.25rem; position: relative; z-index: 10;">
+    <div style="width: 100%; max-width: 33rem; background: rgba(18, 24, 58, 0.88); backdrop-filter: blur(28px); border: 1px solid var(--hairline-strong); border-radius: var(--radius-card-lg); padding: 2.8rem 2.25rem; box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85), 0 0 50px rgba(109, 74, 255, 0.25); text-align: center;">
+      
+      <div style="width: 4.8rem; height: 4.8rem; border-radius: var(--radius-pill); background: var(--brand-gradient); margin: 0 auto 1.4rem; display: grid; place-items: center; font-size: 2.2rem; box-shadow: 0 10px 30px rgba(109, 74, 255, 0.5);">
+        🛡️
+      </div>
+
+      <div class="eyebrow" style="margin-bottom: 0.5rem;"><span class="eyebrow-dot"></span><span>Restricted Campus Portal</span></div>
+      <h1 style="font-size: 2.1rem; font-weight: 800; color: #ffffff; line-height: 1.15;">Owner &amp; Organizer Sign In</h1>
+      <p style="color: var(--ink-soft); font-size: 0.88rem; margin: 0.6rem 0 1.6rem; line-height: 1.55;">
+        This portal contains sensitive collegiate event governance, registered student rosters, and real-time campus capacity controls. Only authorized ZEAL Zibacar administrators may log in.
+      </p>
+
+      <!-- Error Alert Box -->
+      <div id="ownerGateError" style="display: none; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; padding: 0.75rem 1rem; border-radius: 0.75rem; font-size: 0.84rem; margin-bottom: 1.25rem; text-align: left;">
+        <strong>Access Denied:</strong> Invalid owner credentials. Only verified accounts are granted access.
+      </div>
+
+      <form id="ownerGateLoginForm" onsubmit="handleOwnerGateLogin(event)" style="text-align: left;">
+        <div style="margin-bottom: 1.2rem;">
+          <label style="display: block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); margin-bottom: 0.4rem;">
+            Authorized Email or Username
+          </label>
+          <input type="text" id="gateLoginUser" class="form-input" placeholder="cr7@zibacar.in or cr7" required autocomplete="username" />
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); margin-bottom: 0.4rem;">
+            Administrative Password
+          </label>
+          <input type="password" id="gateLoginPass" class="form-input" placeholder="•••••••••••• (passcode: cr7)" required autocomplete="current-password" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem 1.5rem; font-size: 0.95rem; font-weight: 700; cursor: pointer;">
+          Authenticate &amp; Enter Command Center ⚡
+        </button>
+      </form>
+
+      <!-- Quick Fill & 1-Click Login for CR7 -->
+      <div style="margin-top: 1.8rem; padding-top: 1.4rem; border-top: 1px solid var(--hairline); text-align: left;">
+        <span style="font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); font-weight: 700; display: block; margin-bottom: 0.65rem;">
+          Authorized Campus Account (CR7 Only):
+        </span>
+        <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+          <button type="button" class="btn btn-outline btn-sm" style="justify-content: space-between; text-align: left; padding: 0.65rem 1rem;" onclick="fillGateCredentials('cr7@zibacar.in', 'cr7')">
+            <span><span style="color: var(--accent-cyan); font-weight: 700; font-size: 0.95rem;">👑 CR7</span> &bull; <span style="color: var(--ink-soft); font-size: 0.78rem;">cr7@zibacar.in (Passcode: cr7)</span></span>
+            <span style="font-size: 0.75rem; color: var(--brand-light); text-decoration: underline;">Auto-Fill</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" style="justify-content: center; padding: 0.6rem 1rem; font-weight: 700; background: linear-gradient(135deg, #6d4aff 0%, #00e5ff 100%);" onclick="quickLoginAsCR7()">
+            ⚡ Instant 1-Click Sign In as CR7
+          </button>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.5rem; text-align: center;">
+        <a href="index.html" style="color: var(--ink-soft); font-size: 0.84rem; text-decoration: none;">
+          &larr; Return to Public Collegiate Website
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Main Shell (Guarded behind authentication) -->
+  <div class="owner-shell" id="ownerDashboardShell" style="display: none;">
+
+    <!-- Top Sticky Navigation -->
+    <header class="top-nav">
+      <a href="index.html" class="brand-wrap">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">EVNTRA</div>
+          <span class="brand-badge">Owner Command Center</span>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <div style="display: flex; align-items: center; gap: 0.5rem; background: rgba(109,74,255,0.15); border: 1px solid rgba(109,74,255,0.35); padding: 0.35rem 0.85rem; border-radius: var(--radius-pill); font-size: 0.8rem; color: #ffffff;">
+          <span style="color: var(--accent-teal);">●</span>
+          <span id="activeOwnerIdentityLabel">👑 CR7 (cr7@zibacar.in)</span>
+        </div>
+        <a href="index.html" class="btn btn-outline btn-sm">
+          &larr; Public Website
+        </a>
+        <button class="btn btn-primary btn-sm" onclick="openCreateModal()">
+          <span>+ Create Campus Event</span>
+        </button>
+        <button class="btn btn-rose btn-sm" onclick="lockOwnerHub()" id="ownerSignOutBtn" title="Lock &amp; Sign Out">
+          <span>🔒 Lock &amp; Sign Out</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Overview Header -->
+    <section class="hero-header">
+      <div class="eyebrow"><span class="eyebrow-dot"></span><span>Collegiate Administration Deck</span></div>
+      <h1 class="hero-title">Owner Operations &amp; Booking Dashboard</h1>
+      <p class="hero-subtitle">
+        Centralized operational hub for ZEAL Zibacar. Monitor total registered students, schedule and manage campus events across college halls, track gate check-ins, and inspect live booking statistics.
+      </p>
+      <div class="hero-institution-pill">
+        <span>🏛️</span>
+        <span><strong>ZEAL Zibacar</strong> &bull; Narhe Campus, Pune &bull; Affiliated to SPPU</span>
+      </div>
+    </section>
+
+    <!-- 4-Up KPI Cards: Real-Time Metrics -->
+    <section class="kpi-grid">
+      <!-- 1. Total Registered Users -->
+      <article class="kpi-card">
+        <div class="kpi-card-glow" style="background: var(--brand);"></div>
+        <div class="kpi-header">
+          <span>Registered Students</span>
+          <span class="kpi-icon">🎓</span>
+        </div>
+        <div class="kpi-val" id="kpiTotalStudents">0</div>
+        <div class="kpi-sub">
+          <span>Verified student profiles across SPPU</span>
+        </div>
+      </article>
+
+      <!-- 2. Total Seat Bookings -->
+      <article class="kpi-card">
+        <div class="kpi-card-glow" style="background: var(--accent-cyan);"></div>
+        <div class="kpi-header">
+          <span>Confirmed Bookings</span>
+          <span class="kpi-icon">🎟️</span>
+        </div>
+        <div class="kpi-val" id="kpiTotalBookings">0</div>
+        <div class="kpi-sub">
+          <span>Active digital passes generated</span>
+        </div>
+      </article>
+
+      <!-- 3. Total Revenue -->
+      <article class="kpi-card">
+        <div class="kpi-card-glow" style="background: var(--accent-emerald);"></div>
+        <div class="kpi-header">
+          <span>Gross Collection</span>
+          <span class="kpi-icon">💳</span>
+        </div>
+        <div class="kpi-val" id="kpiTotalRevenue">₹0</div>
+        <div class="kpi-sub">
+          <span>From paid fests &amp; workshop passes</span>
+        </div>
+      </article>
+
+      <!-- 4. Overall Capacity Utilization -->
+      <article class="kpi-card">
+        <div class="kpi-card-glow" style="background: var(--accent-amber);"></div>
+        <div class="kpi-header">
+          <span>Capacity Fill Rate</span>
+          <span class="kpi-icon">🏛️</span>
+        </div>
+        <div class="kpi-val" id="kpiCapacityRate">0%</div>
+        <div class="kpi-sub">
+          <span>Across all ZEAL Zibacar campus halls</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Section Navigation Tabs -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="switchTab('stats', this)">
+        <span>📊 Booking Statistics</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('events', this)">
+        <span>📅 Manage Events</span>
+        <span class="tab-badge" id="eventBadgeCount">14</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('students', this)">
+        <span>👥 Registered Students</span>
+        <span class="tab-badge" id="studentBadgeCount">10</span>
+      </button>
+    </div>
+
+    <!-- =========================================================
+         TAB 1: BOOKING STATISTICS & ANALYTICS
+         ========================================================= -->
+    <div class="tab-panel active" id="panelStats">
+      <div class="analytics-grid">
+        <!-- Panel 1: Top Performing Events Leaderboard -->
+        <div class="analytics-panel">
+          <div class="panel-title-row">
+            <div>
+              <h2 class="panel-title">Event Occupancy Leaderboard</h2>
+              <p class="panel-caption">Ranked by registration count and hall capacity fill</p>
+            </div>
+            <span class="badge badge-purple">Live Sync</span>
+          </div>
+
+          <div id="statsLeaderboardList">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Panel 2: Category Distribution Breakdown -->
+        <div class="analytics-panel">
+          <div class="panel-title-row">
+            <div>
+              <h2 class="panel-title">Category Distribution</h2>
+              <p class="panel-caption">Seat bookings across fest categories</p>
+            </div>
+            <span class="badge badge-cyan">ZEAL Zibacar Calendar</span>
+          </div>
+
+          <div id="statsCategoryList">
+            <!-- Dynamically populated -->
+          </div>
+
+          <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--hairline);">
+            <div class="panel-title-row" style="margin-bottom: 1rem;">
+              <h3 style="font-size: 1.05rem; font-weight: 700;">Gate Check-In Progress</h3>
+              <span class="badge badge-emerald" id="statsCheckInPercentBadge">0% Checked In</span>
+            </div>
+            <div class="cat-meter-track" style="height: 0.8rem;">
+              <div class="cat-meter-fill" id="statsCheckInMeterBar" style="width: 0%; background: linear-gradient(90deg, #10b981, #00e5ff);"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--ink-soft); margin-top: 0.4rem;">
+              <span id="statsCheckedInCount">0 students verified at gate</span>
+              <span id="statsPendingCheckInCount">0 pending arrival</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campus Venues Utilization Row -->
+      <div class="analytics-panel" style="margin-top: 1.5rem;">
+        <div class="panel-title-row">
+          <div>
+            <h2 class="panel-title">ZEAL Zibacar Venues Allocation</h2>
+            <p class="panel-caption">Scheduled events and student allocations by facility</p>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem;" id="venueAllocationGrid">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         TAB 2: MANAGE & CREATE EVENTS
+         ========================================================= -->
+    <div class="tab-panel" id="panelEvents">
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap; flex: 1;">
+            <div class="search-input-wrap">
+              <span>🔍</span>
+              <input type="text" id="eventSearchInput" placeholder="Search events by title or venue..." oninput="handleEventSearch()" />
+            </div>
+
+            <select class="filter-select" id="eventCategoryFilter" onchange="handleEventSearch()">
+              <option value="All">All Categories</option>
+              <option value="Tech">Tech</option>
+              <option value="Cultural">Cultural</option>
+              <option value="Workshop">Workshop</option>
+              <option value="Sports">Sports</option>
+              <option value="Seminar">Seminar</option>
+              <option value="Business">Business</option>
+              <option value="Arts">Arts</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary btn-sm" onclick="openCreateModal()">
+            <span>+ Add New Event</span>
+          </button>
+        </div>
+
+        <div class="responsive-table-box">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Event Info</th>
+                <th>Category</th>
+                <th>Date &amp; Time</th>
+                <th>ZEAL Zibacar Campus Venue</th>
+                <th>Fee</th>
+                <th>Occupancy (Seats)</th>
+                <th>Status</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         TAB 3: VIEW REGISTERED STUDENTS ROSTER
+         ========================================================= -->
+    <div class="tab-panel" id="panelStudents">
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap; flex: 1;">
+            <div class="search-input-wrap">
+              <span>🔍</span>
+              <input type="text" id="studentSearchInput" placeholder="Search student name, email, roll no..." oninput="handleStudentSearch()" />
+            </div>
+
+            <select class="filter-select" id="studentEventFilter" onchange="handleStudentSearch()">
+              <option value="All">All Registered Events</option>
+              <!-- Populated dynamically -->
+            </select>
+
+            <select class="filter-select" id="studentCheckinFilter" onchange="handleStudentSearch()">
+              <option value="All">All Check-In Statuses</option>
+              <option value="CheckedIn">Checked In</option>
+              <option value="Pending">Pending Gate Scan</option>
+            </select>
+          </div>
+
+          <div style="display: flex; gap: 0.6rem;">
+            <button class="btn btn-outline btn-sm" onclick="exportStudentsCSV()">
+              <span>📥 Export CSV</span>
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="window.print()">
+              <span>🖨️ Print Roster</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="responsive-table-box">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Email</th>
+                <th>Department &amp; Roll</th>
+                <th>Event Registered</th>
+                <th>Pass ID</th>
+                <th>Registration Date</th>
+                <th>Gate Check-in</th>
+                <th style="text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       MODAL: CREATE / EDIT EVENT
+       ========================================================= -->
+  <div class="modal-overlay" id="eventModal">
+    <div class="modal-card">
+      <button class="modal-close-btn" onclick="closeEventModal()">&times;</button>
+      <div class="eyebrow"><span class="eyebrow-dot"></span><span id="modalEyebrowText">Event Management</span></div>
+      <h2 style="font-size: 1.6rem; font-weight: 800; color: #ffffff;" id="modalHeading">Create New Campus Event</h2>
+      <p style="color: var(--ink-soft); font-size: 0.85rem; margin-top: 0.2rem;">Publish an official collegiate event to the EVNTRA calendar.</p>
+
+      <form id="eventForm" onsubmit="handleEventFormSubmit(event)">
+        <input type="hidden" id="formEventId" value="" />
+
+        <div class="form-grid">
+          <div class="form-group form-span-2">
+            <label for="formTitle">Event Title *</label>
+            <input type="text" id="formTitle" class="form-input" placeholder="e.g. HackZibacar 2027: AI &amp; Cloud Sprint" required />
+          </div>
+
+          <div class="form-group">
+            <label for="formSub">Tagline / Subtitle *</label>
+            <input type="text" id="formSub" class="form-input" placeholder="e.g. 36-Hour Hackathon" required />
+          </div>
+
+          <div class="form-group">
+            <label for="formCategory">Category *</label>
+            <select id="formCategory" class="form-select" required>
+              <option value="Tech">Tech</option>
+              <option value="Cultural">Cultural</option>
+              <option value="Workshop">Workshop</option>
+              <option value="Sports">Sports</option>
+              <option value="Seminar">Seminar</option>
+              <option value="Business">Business</option>
+              <option value="Arts">Arts</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="formDate">Event Date *</label>
+            <input type="date" id="formDate" class="form-input" required />
+          </div>
+
+          <div class="form-group">
+            <label for="formTime">Timing *</label>
+            <input type="text" id="formTime" class="form-input" placeholder="e.g. 10:00 AM – 06:00 PM IST" required />
+          </div>
+
+          <div class="form-group form-span-2">
+            <label for="formVenue">Campus Location / Venue (ZEAL Zibacar) *</label>
+            <select id="formVenue" class="form-select" required>
+              <option value="ZEAL Zibacar — Chhatrapati Shivaji Maharaj Central Auditorium">ZEAL Zibacar — Chhatrapati Shivaji Maharaj Central Auditorium</option>
+              <option value="ZEAL Zibacar — Advanced MCA & Computer Computing Lab 3">ZEAL Zibacar — Advanced MCA & Computer Computing Lab 3</option>
+              <option value="ZEAL Zibacar — MBA Executive Seminar Hall B">ZEAL Zibacar — MBA Executive Seminar Hall B</option>
+              <option value="ZEAL Zibacar — Executive Boardroom & Management Conclave Hall">ZEAL Zibacar — Executive Boardroom & Management Conclave Hall</option>
+              <option value="ZEAL Zibacar — Central Open Air Amphitheatre & South Quad">ZEAL Zibacar — Central Open Air Amphitheatre & South Quad</option>
+              <option value="ZEAL Zibacar — University Sports Arena & Main Turf Ground">ZEAL Zibacar — University Sports Arena & Main Turf Ground</option>
+              <option value="ZEAL Zibacar — Visual Arts & Photography Gallery">ZEAL Zibacar — Visual Arts & Photography Gallery</option>
+              <option value="ZEAL Zibacar — Innovation & Startup Incubation Center (EDC Cell)">ZEAL Zibacar — Innovation & Startup Incubation Center (EDC Cell)</option>
+              <option value="ZEAL Zibacar — Indoor Sports Complex Arena">ZEAL Zibacar — Indoor Sports Complex Arena</option>
+              <option value="ZEAL Zibacar — Digital Design & Media Studio 4">ZEAL Zibacar — Digital Design & Media Studio 4</option>
+              <option value="ZEAL Zibacar — South Quad Concert Stage">ZEAL Zibacar — South Quad Concert Stage</option>
+              <option value="ZEAL Zibacar — Multi-Purpose Hall & Gaming LAN Arena">ZEAL Zibacar — Multi-Purpose Hall & Gaming LAN Arena</option>
+              <option value="ZEAL Zibacar — Grand Central Quadrangle & Lawns">ZEAL Zibacar — Grand Central Quadrangle & Lawns</option>
+              <option value="ZEAL Zibacar — Nexus 24/7 Workspace & Innovation Lab">ZEAL Zibacar — Nexus 24/7 Workspace & Innovation Lab</option>
+              <option value="ZEAL Zibacar — Robotics & AI Systems Arena">ZEAL Zibacar — Robotics & AI Systems Arena</option>
+              <option value="ZEAL Zibacar — Historic Water Sports Club & Regatta Arena">ZEAL Zibacar — Historic Water Sports Club & Regatta Arena</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="formFee">Registration Fee (₹) *</label>
+            <input type="number" id="formFee" class="form-input" min="0" step="10" placeholder="0 for Free Pass" required />
+          </div>
+
+          <div class="form-group">
+            <label for="formSeats">Total Hall Capacity (Seats) *</label>
+            <input type="number" id="formSeats" class="form-input" min="10" step="5" placeholder="e.g. 250" required />
+          </div>
+
+          <div class="form-group form-span-2">
+            <label for="formImg">Cover Image URL *</label>
+            <input type="url" id="formImg" class="form-input" placeholder="https://images.unsplash.com/..." required />
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.4rem; flex-wrap: wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="setPresetImg('tech')">Tech Preset</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="setPresetImg('cultural')">Cultural Preset</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="setPresetImg('workshop')">Workshop Preset</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="setPresetImg('sports')">Sports Preset</button>
+            </div>
+          </div>
+
+          <div class="form-group form-span-2">
+            <label for="formDesc">Event Description &amp; Agenda *</label>
+            <textarea id="formDesc" class="form-textarea" rows="3" placeholder="Explain the event timeline, eligibility, competitions, awards, and collegiate guidelines..." required></textarea>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.8rem; margin-top: 1.8rem;">
+          <button type="button" class="btn btn-outline" onclick="closeEventModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="formSubmitBtn">Save &amp; Publish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Box -->
+  <div class="toast-box" id="ownerToast">
+    <span id="toastIcon">✓</span>
+    <span id="toastMsg">Action completed successfully</span>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. Data Store & Storage Bridge
+    // ---------------------------------------------------------
+    const read = (k, def) => {
+      try {
+        const item = localStorage.getItem(k);
+        if (item === null || item === undefined || item === "null" || item === "undefined") return def;
+        return JSON.parse(item);
+      } catch { return def; }
+    };
+    const write = (k, v) => {
+      try {
+        if (v === null || v === undefined) {
+          localStorage.removeItem(k);
+        } else {
+          localStorage.setItem(k, JSON.stringify(v));
+        }
+      } catch {}
+    };
+
+    // Cross-tab Cookie Management
+    function setCookie(name, value, days = 30) {
+      try {
+        const expires = new Date(Date.now() + days * 864e5).toUTCString();
+        const valStr = typeof value === 'object' ? JSON.stringify(value) : String(value);
+        document.cookie = `${name}=${encodeURIComponent(valStr)}; expires=${expires}; path=/; SameSite=Lax`;
+      } catch (err) {
+        console.warn('Could not set cookie:', err);
+      }
+    }
+
+    function getCookie(name) {
+      try {
+        const matches = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([\.$?*|{}\(\)\[\]\\\/\+^])/g, '\\$1') + '=([^;]*)'));
+        if (!matches) return null;
+        const decoded = decodeURIComponent(matches[1]);
+        try { return JSON.parse(decoded); } catch { return decoded; }
+      } catch {
+        return null;
+      }
+    }
+
+    function deleteCookie(name) {
+      try {
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
+        document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+      } catch {}
+    }
+
+    // Default ZEAL Zibacar Events (29 Total)
+    const DEFAULT_EVENTS = [
+      {
+            "id": 1,
+            "name": "TechFest 2026 \u2014 ZEAL Zibacar Global Tech Summit",
+            "sub": "Flagship Technology Festival",
+            "cat": "Tech",
+            "date": "2026-12-05T10:00",
+            "time": "10:00 AM \u2013 06:00 PM EST",
+            "venue": "ZEAL Zibacar \u2014 Sanders Theatre & Memorial Hall",
+            "fee": 200,
+            "seats": 300,
+            "desc": "ZEAL Zibacar's premier international technology festival featuring two intensive days of breakthrough tech showcases, quantum computing keynotes, frontier AI agent systems, and collegiate engineering challenges judged by leading industry researchers.",
+            "img": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 2,
+            "name": "Code Clash 2026 \u2014 Algorithmic Hack Battle",
+            "sub": "Speed Coding & Data Structures Championship",
+            "cat": "Tech",
+            "date": "2026-12-12T09:30",
+            "time": "09:30 AM \u2013 02:30 PM EST",
+            "venue": "ZEAL Zibacar \u2014 Maxwell Dworkin SEC AI Systems Lab",
+            "fee": 100,
+            "seats": 80,
+            "desc": "High-stakes speed algorithmic coding arena at ZEAL Zibacar. Solve complex algorithmic challenges in C++, Python, or Rust with real-time leaderboard tracking and elite engineering fellowship interviews.",
+            "img": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 3,
+            "name": "Cyber Security CTF & Red-Team Defense Workshop",
+            "sub": "Hands-on Penetration Testing & Defense",
+            "cat": "Workshop",
+            "date": "2026-12-18T14:00",
+            "time": "02:00 PM \u2013 06:30 PM EST",
+            "venue": "ZEAL Zibacar \u2014 Science Center Hall B",
+            "fee": 150,
+            "seats": 60,
+            "desc": "Hands-on penetration testing, reverse engineering, web application security vulnerability assessment, and live Capture-The-Flag (CTF) tournament with cybersecurity mentors at ZEAL Zibacar.",
+            "img": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 4,
+            "name": "AI Innovation Summit \u2014 Frontier Intelligence",
+            "sub": "Generative AI & Autonomous Robotics Keynote",
+            "cat": "Seminar",
+            "date": "2027-01-09T11:00",
+            "time": "11:00 AM \u2013 04:00 PM EST",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar Faculty Club & Executive Senate",
+            "fee": 250,
+            "seats": 200,
+            "desc": "Distinguished university professors and frontier AI lab researchers explore multimodal reasoning models, physical AI robotics, and the ethical governance of machine intelligence at ZEAL Zibacar.",
+            "img": "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 5,
+            "name": "AURA 2026 \u2014 Crimson Cultural Gala & Symphony Night",
+            "sub": "Grand Inter-Collegiate Performing Arts Gala",
+            "cat": "Cultural",
+            "date": "2026-12-22T18:00",
+            "time": "06:00 PM \u2013 10:30 PM EST",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar Yard Tercentenary Theatre",
+            "fee": 50,
+            "seats": 500,
+            "desc": "An electric collegiate cultural night at ZEAL Zibacar Yard Tercentenary Theatre: live indie philharmonic fusion orchestra, contemporary dance showcases, and special guest artist performances under the historic campus elms.",
+            "img": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 6,
+            "name": "Ivy League Collegiate Sports Mania 2027",
+            "sub": "Annual Varsity Athletic Championship",
+            "cat": "Sports",
+            "date": "2027-01-16T08:00",
+            "time": "08:00 AM \u2013 05:00 PM EST",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar Stadium & Crimson Turf Field",
+            "fee": 80,
+            "seats": 400,
+            "desc": "ZEAL Zibacar's varsity sports championship covering football, soccer, basketball, tennis, squash, and track & field athletics with official Ivy League collegiate trophies.",
+            "img": "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 7,
+            "name": "Campus Lens Photography & Framing Exhibition",
+            "sub": "Visual Arts, Framing & Storytelling",
+            "cat": "Art",
+            "date": "2026-11-28T10:00",
+            "time": "10:00 AM \u2013 04:00 PM EST",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar Art Museums & Carpenter Center",
+            "fee": 60,
+            "seats": 100,
+            "desc": "Curated photography exhibition and framing contest capturing \"Raw Campus Architecture\" and \"Crimson Spirit\" across ZEAL Zibacar, evaluated by veteran photojournalists.",
+            "img": "https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 8,
+            "name": "ZEAL Zibacar Founders Pitch & Student Venture Expo",
+            "sub": "Angel Investor & Venture Capital Demo Day",
+            "cat": "Business",
+            "date": "2027-01-23T10:00",
+            "time": "10:00 AM \u2013 03:30 PM EST",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar Innovation Labs (i-lab) & Batten Hall",
+            "fee": 120,
+            "seats": 150,
+            "desc": "Student startup demo day at ZEAL Zibacar Innovation Labs (i-lab). Pitch early-stage tech, SaaS, biotech, and hardware prototypes to angel investors and top venture capital funds for equity-free seed grants.",
+            "img": "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 9,
+            "name": "Autonomous Drone Racing Grand Prix",
+            "sub": "FPV Navigation & Computer Vision Racing",
+            "cat": "Tech",
+            "date": "2027-01-30T13:00",
+            "time": "01:00 PM \u2013 06:00 PM EST",
+            "venue": "ZEAL Zibacar \u2014 Malkin Athletic Center (MAC) Arena",
+            "fee": 180,
+            "seats": 120,
+            "desc": "High-speed obstacle navigation and computer-vision autonomous quadcopter racing through illuminated LED hoops at speeds up to 90 km/h at ZEAL Zibacar MAC Arena.",
+            "img": "https://images.unsplash.com/photo-1527977966376-1c8408f9f108?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 10,
+            "name": "Design Systems & Micro-Interactions Masterclass",
+            "sub": "UI/UX & Modern Front-End Architecture",
+            "cat": "Workshop",
+            "date": "2027-02-05T15:00",
+            "time": "03:00 PM \u2013 07:00 PM EST",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar GSD Gund Hall Design Studio",
+            "fee": 90,
+            "seats": 50,
+            "desc": "Interactive front-end workshop at ZEAL Zibacar Graduate School of Design: construct enterprise Figma token pipelines, animate spring-physics micro-interactions in code, and build responsive UI libraries.",
+            "img": "https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 11,
+            "name": "Battle of the Bands \u2014 Live Rock Extravaganza",
+            "sub": "Collegiate Rock & Acoustic Band Clash",
+            "cat": "Cultural",
+            "date": "2027-02-14T19:00",
+            "time": "07:00 PM \u2013 11:00 PM EST",
+            "venue": "ZEAL Zibacar \u2014 Radcliffe Quadrangle Main Stage",
+            "fee": 100,
+            "seats": 600,
+            "desc": "12 collegiate bands clash live on the ZEAL Zibacar Radcliffe Quad concert stage with arena audio, pyrotechnics, and celebrity musician judges.",
+            "img": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 12,
+            "name": "Esports Collegiate LAN Championship",
+            "sub": "Valorant 5v5 & FC26 1v1 Arena",
+            "cat": "Sports",
+            "date": "2027-02-20T10:00",
+            "time": "10:00 AM \u2013 08:00 PM EST",
+            "venue": "ZEAL Zibacar \u2014 Student Center at ZEAL Zibacar Griffin GSAS",
+            "fee": 150,
+            "seats": 250,
+            "desc": "Official collegiate esports LAN battle: 5v5 tactical Valorant brackets and 1v1 FC26 tournaments on 240Hz tournament rigs with live shoutcasting at ZEAL Zibacar Student Center.",
+            "img": "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 13,
+            "name": "Annual Gathering IV: Grand ZEAL Zibacar Alumni Gala",
+            "sub": "Flagship Cultural & Alumni Extravaganza",
+            "cat": "Cultural",
+            "date": "2027-01-14T17:30",
+            "time": "05:30 PM \u2013 10:30 PM EST",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar Yard Historic Lawns",
+            "fee": 150,
+            "seats": 800,
+            "desc": "ZEAL Zibacar's flagship 4-day annual tradition: Night 1 Global Alumni Conclave, Night 2 Academic Honors & Faculty Awards, Night 3 Theatrical Drama, Night 4 Grand Star Gala.",
+            "img": "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 14,
+            "name": "Nexus 24/7 Workspace & Innovation Lab Pass",
+            "sub": "Maker Lab & Prototyping Access",
+            "cat": "Workshop",
+            "date": "2027-01-10T09:00",
+            "time": "24/7 Round-The-Clock Access",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar SEAS Active Learning Labs & Makerspace",
+            "fee": 0,
+            "seats": 120,
+            "desc": "Round-the-clock student innovation access at ZEAL Zibacar SEAS: 120 workstations, 3D printing suites, IoT testing benches, gigabit WiFi, and team collaboration pods.",
+            "img": "https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 15,
+            "name": "HackZEAL Zibacar 2027 \u2014 National Robotics & AI Grand Prix",
+            "sub": "Flagship Autonomous Robotics & Combat Arena",
+            "cat": "Tech",
+            "date": "2027-02-26T09:00",
+            "time": "09:00 AM \u2013 06:00 PM EST",
+            "venue": "ZEAL Zibacar \u2014 Allston SEC Robotics & Automation Arena",
+            "fee": 250,
+            "seats": 350,
+            "desc": "The iconic national robotics championship at ZEAL Zibacar: Robowars (heavyweight/featherweight), autonomous line-followers, obstacle bot navigation, and robo-soccer tournament with collegiate teams across North America.",
+            "img": "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 16,
+            "name": "Tarang 2027 \u2014 Global Classical Fusion & Philharmonic Symphony",
+            "sub": "Inter-University Classical & World Music Conclave",
+            "cat": "Cultural",
+            "date": "2027-03-05T18:30",
+            "time": "06:30 PM \u2013 10:30 PM EST",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar Yard Tercentenary Theatre",
+            "fee": 100,
+            "seats": 600,
+            "desc": "An evocative evening of world classical traditions, contemporary orchestral fusion, virtuoso cello-sitar duets, and meditative vocal performances under the stars at ZEAL Zibacar Yard.",
+            "img": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 17,
+            "name": "CyberShield \u2014 Collegiate Ethical Hacking & Red-Team CTF",
+            "sub": "24-Hour National Cybersecurity Showdown",
+            "cat": "Tech",
+            "date": "2027-03-12T10:00",
+            "time": "10:00 AM \u2013 10:00 AM (24H EST)",
+            "venue": "ZEAL Zibacar \u2014 Maxwell Dworkin SEC AI Systems Lab",
+            "fee": 180,
+            "seats": 100,
+            "desc": "Non-stop 24-hour jeopardy-style and attack-defense cyber tournament. Reverse-engineer binaries, break web protocols, exploit zero-days, and conquer root flags.",
+            "img": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 18,
+            "name": "Crimson Cup 2027 \u2014 Inter-Collegiate Soccer & Futsal Derby",
+            "sub": "All-Ivy University Invitational Trophy",
+            "cat": "Sports",
+            "date": "2027-03-18T08:00",
+            "time": "08:00 AM \u2013 06:00 PM EST",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar Stadium & Crimson Turf Field",
+            "fee": 120,
+            "seats": 450,
+            "desc": "ZEAL Zibacar's legendary inter-collegiate sports championship: premier 11v11 university soccer cup and high-octane 5v5 floodlit night futsal tournament with teams from 30+ universities.",
+            "img": "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 19,
+            "name": "Generative AI & Autonomous Agent Architecture Bootcamp",
+            "sub": "Hands-on LLM Orchestration & RAG Systems",
+            "cat": "Workshop",
+            "date": "2027-03-24T11:00",
+            "time": "11:00 AM \u2013 05:00 PM EST",
+            "venue": "ZEAL Zibacar \u2014 Science Center Hall B",
+            "fee": 200,
+            "seats": 75,
+            "desc": "Build production-grade multimodal agent workflows, vector search pipelines, local model quantization, and agentic tool-use loops guided by ZEAL Zibacar AI faculty and research scientists.",
+            "img": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 20,
+            "name": "Rhythm Pulse \u2014 National Collegiate Dance Championship",
+            "sub": "Street Dance, Hip-Hop & Choreonite Trophy",
+            "cat": "Cultural",
+            "date": "2027-03-29T17:00",
+            "time": "05:00 PM \u2013 10:00 PM EST",
+            "venue": "ZEAL Zibacar \u2014 Sanders Theatre & Memorial Hall",
+            "fee": 80,
+            "seats": 700,
+            "desc": "Explosive choreography, locking, popping, breaking, and collegiate crew showdowns judged by renowned celebrity choreographers on ZEAL Zibacar's historic Sanders Theatre stage.",
+            "img": "https://images.unsplash.com/photo-1547153760-18fc86324498?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 21,
+            "name": "Quantum Computing & Photonic Qubits Conclave",
+            "sub": "Next-Gen Quantum Information Sciences",
+            "cat": "Seminar",
+            "date": "2027-04-03T10:30",
+            "time": "10:30 AM \u2013 03:30 PM EST",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar Faculty Club & Executive Senate",
+            "fee": 150,
+            "seats": 120,
+            "desc": "Exploring superconducting qubits, photonic quantum interconnects, quantum key distribution (QKD), and variational quantum algorithms with academic and industry pioneers.",
+            "img": "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 22,
+            "name": "Formula Student & Electric Vehicle (EV) Racing Expo",
+            "sub": "Motorsport Engineering & High-Voltage Powertrains",
+            "cat": "Tech",
+            "date": "2027-04-08T09:30",
+            "time": "09:30 AM \u2013 05:30 PM EST",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar Innovation Labs (i-lab) & Batten Hall",
+            "fee": 100,
+            "seats": 250,
+            "desc": "Live rollout, dyno testing, and aerodynamic demonstration of custom-engineered collegiate electric Formula race cars, telemetry dashboards, and battery thermal management tech.",
+            "img": "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 23,
+            "name": "ZEAL Zibacar Venture Catalyst: Shark Tank Campus Edition",
+            "sub": "Angel Investment & High-Stakes Seed Funding",
+            "cat": "Business",
+            "date": "2027-04-14T11:00",
+            "time": "11:00 AM \u2013 04:30 PM EST",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar Innovation Labs (i-lab) & Batten Hall",
+            "fee": 150,
+            "seats": 180,
+            "desc": "Top 15 collegiate founder teams pitch live before marquee venture capital partners and angel investors for immediate term-sheet commitments, incubations, and cash grants.",
+            "img": "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 24,
+            "name": "National Collegiate Basketball & Volleyball Slam",
+            "sub": "Inter-University Hardcourt Invitational",
+            "cat": "Sports",
+            "date": "2027-04-19T08:30",
+            "time": "08:30 AM \u2013 06:30 PM EST",
+            "venue": "ZEAL Zibacar \u2014 Malkin Athletic Center (MAC) Arena",
+            "fee": 60,
+            "seats": 350,
+            "desc": "High-intensity collegiate hoop and spike tournament: 24 university teams battling through knockout brackets with digital scoreboards and varsity scouts.",
+            "img": "https://images.unsplash.com/photo-1546519638-68e109498ffc?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 25,
+            "name": "Full-Stack Rust & WebAssembly Systems Sprint",
+            "sub": "High-Performance Web & Low-Level Systems",
+            "cat": "Workshop",
+            "date": "2027-04-24T13:00",
+            "time": "01:00 PM \u2013 06:00 PM EST",
+            "venue": "ZEAL Zibacar \u2014 Maxwell Dworkin SEC AI Systems Lab",
+            "fee": 120,
+            "seats": 60,
+            "desc": "Zero-cost abstractions, memory safety without garbage collection, building blazing-fast microservices in Axum, and deploying WebAssembly modules directly into browser threads.",
+            "img": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 26,
+            "name": "Kala-Kriti: International Photography & Short Film Fest",
+            "sub": "Cinematography, Framing & Visual Storytelling",
+            "cat": "Art",
+            "date": "2027-04-28T10:00",
+            "time": "10:00 AM \u2013 04:30 PM EST",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar Art Museums & Carpenter Center",
+            "fee": 50,
+            "seats": 120,
+            "desc": "Grand showcase of student documentary shorts, street photography galleries, drone cinematography reels, and portrait art exhibitions evaluated by international film critics.",
+            "img": "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 27,
+            "name": "AeroFest: Drone Flight Obstacle & Airshow Derby",
+            "sub": "Autonomous Fixed-Wing & Quadcopter Challenges",
+            "cat": "Tech",
+            "date": "2027-05-03T10:00",
+            "time": "10:00 AM \u2013 05:00 PM EST",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar Stadium & Crimson Turf Field",
+            "fee": 160,
+            "seats": 200,
+            "desc": "High-altitude payload dropping, precision GPS waypoint navigation, collision-avoidance aerial hurdles, and fixed-wing RC aircraft stunt showcases.",
+            "img": "https://images.unsplash.com/photo-1508614589041-895b88991e3e?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 28,
+            "name": "Crimson Poetry Slam: Spoken Word & Theatrical Storytelling",
+            "sub": "Multilingual Slam Poetry & Theatrical Storytelling",
+            "cat": "Cultural",
+            "date": "2027-05-08T18:00",
+            "time": "06:00 PM \u2013 09:30 PM EST",
+            "venue": "ZEAL Zibacar \u2014 ZEAL Zibacar Yard Tercentenary Theatre",
+            "fee": 50,
+            "seats": 400,
+            "desc": "Heartfelt verses, fiery slam poetry, acoustic background scoring, and open-mic recitations by acclaimed collegiate poets and playwrights.",
+            "img": "https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800&auto=format&fit=crop&q=80"
+      },
+      {
+            "id": 29,
+            "name": "Head of the Charles Collegiate Regatta (ZEAL Zibacar Edition)",
+            "sub": "Punt, Kayak, Shell & Illuminated Night Water Show",
+            "cat": "Sports",
+            "date": "2027-05-15T16:00",
+            "time": "04:00 PM \u2013 09:30 PM EST",
+            "venue": "ZEAL Zibacar \u2014 Weld Boathouse, Charles River",
+            "fee": 100,
+            "seats": 1000,
+            "desc": "ZEAL Zibacar's legendary signature rowing and water sports tradition: eight-man shell racing, kayaking sprints, and the spellbinding illuminated boat procession on the historic Charles River.",
+            "img": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&auto=format&fit=crop&q=80"
+      }
+];
+
+    // Default Students
+                const DEFAULT_USERS = [
+      { name: 'Demo Student', email: 'demo@evntra.com', roll: '21MCA042', dept: 'Master of Computer Applications (MCA)', phone: '9876543210' },
+      { name: 'Aarav Deshmukh', email: 'aarav.deshmukh@zibacar.in', roll: '22MCA105', dept: 'Master of Computer Applications (MCA)', phone: '9822014589' },
+      { name: 'Priya Sharma', email: 'priya.sharma@zibacar.in', roll: '21MBA088', dept: 'MBA Marketing & Finance', phone: '9765412039' },
+      { name: 'Rohan Kulkarni', email: 'rohan.k@zibacar.in', roll: '22MCA014', dept: 'MCA Cloud & AI', phone: '9423019876' },
+      { name: 'Ananya Patil', email: 'ananya.p@zibacar.in', roll: '20MBA056', dept: 'MBA Human Resources', phone: '9158432109' },
+      { name: 'Siddharth Joshi', email: 'siddharth.j@zibacar.in', roll: '21MCA032', dept: 'Master of Computer Applications (MCA)', phone: '9890123456' },
+      { name: 'Sneha More', email: 'sneha.more@zibacar.in', roll: '22MBA019', dept: 'MBA Operations & Supply Chain', phone: '9763012984' },
+      { name: 'Tanmay Gaikwad', email: 'tanmay.g@zibacar.in', roll: '21MCA047', dept: 'MCA Data Science', phone: '9545098712' },
+      { name: 'Neha Shinde', email: 'neha.s@zibacar.in', roll: '23MBA011', dept: 'MBA Business Analytics', phone: '9823145670' },
+      { name: 'Aditya Chougule', email: 'aditya.c@zibacar.in', roll: '22MCA142', dept: 'Master of Computer Applications (MCA)', phone: '9011234567' }
+    ];
+
+    const DEFAULT_REGS = [
+      { email: 'aarav.deshmukh@zibacar.in', eventId: 1, registeredAt: '2026-11-15T09:30:00Z', checkedIn: true, passCode: 'PASS-EVNT-1-9812-01' },
+      { email: 'priya.sharma@zibacar.in', eventId: 1, registeredAt: '2026-11-15T11:15:00Z', checkedIn: true, passCode: 'PASS-EVNT-1-9812-02' },
+      { email: 'demo@evntra.com', eventId: 1, registeredAt: '2026-11-16T14:20:00Z', checkedIn: false, passCode: 'PASS-EVNT-1-9812-03' },
+      { email: 'rohan.k@zibacar.in', eventId: 4, registeredAt: '2026-11-16T15:45:00Z', checkedIn: true, passCode: 'PASS-EVNT-4-7741-01' },
+      { email: 'demo@evntra.com', eventId: 4, registeredAt: '2026-11-17T10:00:00Z', checkedIn: true, passCode: 'PASS-EVNT-4-7741-02' },
+      { email: 'ananya.p@zibacar.in', eventId: 5, registeredAt: '2026-11-17T12:30:00Z', checkedIn: true, passCode: 'PASS-EVNT-5-3329-01' },
+      { email: 'aditya.c@zibacar.in', eventId: 2, registeredAt: '2026-11-17T16:10:00Z', checkedIn: true, passCode: 'PASS-EVNT-2-5510-01' },
+      { email: 'tanmay.g@zibacar.in', eventId: 3, registeredAt: '2026-11-18T09:00:00Z', checkedIn: false, passCode: 'PASS-EVNT-3-6612-01' },
+      { email: 'neha.s@zibacar.in', eventId: 8, registeredAt: '2026-11-18T13:40:00Z', checkedIn: true, passCode: 'PASS-EVNT-8-2294-01' },
+      { email: 'siddharth.j@zibacar.in', eventId: 13, registeredAt: '2026-11-18T17:25:00Z', checkedIn: false, passCode: 'PASS-EVNT-13-4411-01' },
+      { email: 'sneha.more@zibacar.in', eventId: 14, registeredAt: '2026-11-19T08:15:00Z', checkedIn: true, passCode: 'PASS-EVNT-14-1109-01' },
+      { email: 'aarav.deshmukh@zibacar.in', eventId: 15, registeredAt: '2026-11-19T10:20:00Z', checkedIn: true, passCode: 'PASS-EVNT-15-8821-01' },
+      { email: 'priya.sharma@zibacar.in', eventId: 16, registeredAt: '2026-11-19T11:45:00Z', checkedIn: false, passCode: 'PASS-EVNT-16-4432-01' },
+      { email: 'rohan.k@zibacar.in', eventId: 18, registeredAt: '2026-11-19T14:10:00Z', checkedIn: true, passCode: 'PASS-EVNT-18-9901-01' },
+      { email: 'ananya.p@zibacar.in', eventId: 29, registeredAt: '2026-11-19T16:00:00Z', checkedIn: true, passCode: 'PASS-EVNT-29-1854-01' }
+    ];
+
+    function getEvents() {
+      let ev = read('evntra_events', null);
+      if (!ev || !Array.isArray(ev) || ev.length < 29 || !ev[0].venue.includes('ZEAL Zibacar')) {
+        ev = DEFAULT_EVENTS;
+        write('evntra_events', ev);
+      }
+      return ev;
+    }
+
+    function getUsers() {
+      let u = read('evntra_users', null);
+      if (!u || !Array.isArray(u) || u.length === 0 || !u.some(x => x.email.includes('@zibacar.in'))) {
+        u = DEFAULT_USERS;
+        write('evntra_users', u);
+      }
+      return u;
+    }
+
+    function getRegs() {
+      let r = read('evntra_regs', null);
+      if (!r || !Array.isArray(r) || r.length === 0 || !r.some(x => x.email.includes('@zibacar.in'))) {
+        r = DEFAULT_REGS;
+        write('evntra_regs', r);
+      }
+      return r;
+    }
+
+    // ---------------------------------------------------------
+    // 2. Statistics & KPI Calculators
+    // ---------------------------------------------------------
+    function refreshAll() {
+      const events = getEvents();
+      const users = getUsers();
+      const regs = getRegs();
+
+      // Badges in tabs
+      document.getElementById('eventBadgeCount').textContent = events.length;
+      document.getElementById('studentBadgeCount').textContent = regs.length;
+
+      // 1. Total Registered Students (unique users)
+      document.getElementById('kpiTotalStudents').textContent = users.length;
+
+      // 2. Total Bookings
+      document.getElementById('kpiTotalBookings').textContent = regs.length;
+
+      // 3. Total Ticket Revenue
+      let totalRevenue = 0;
+      regs.forEach(r => {
+        const ev = events.find(e => e.id === r.eventId);
+        if (ev && ev.fee) totalRevenue += Number(ev.fee);
+      });
+      document.getElementById('kpiTotalRevenue').textContent = '₹' + totalRevenue.toLocaleString('en-IN');
+
+      // 4. Overall Capacity Fill Rate
+      let totalSeats = 0;
+      events.forEach(e => totalSeats += Number(e.seats || 0));
+      const fillRate = totalSeats > 0 ? Math.round((regs.length / totalSeats) * 100) : 0;
+      document.getElementById('kpiCapacityRate').textContent = fillRate + '%';
+
+      // Render Tabs
+      renderStatisticsTab(events, regs);
+      renderEventsTable(events, regs);
+      renderStudentsTable(users, events, regs);
+    }
+
+    // ---------------------------------------------------------
+    // 3. Tab 1: Render Statistics & Charts
+    // ---------------------------------------------------------
+    function renderStatisticsTab(events, regs) {
+      // 1. Leaderboard: Events sorted by bookings
+      const eventBookingCounts = events.map(e => {
+        const count = regs.filter(r => r.eventId === e.id).length;
+        const pct = e.seats > 0 ? Math.round((count / e.seats) * 100) : 0;
+        const rev = count * (e.fee || 0);
+        return { ...e, booked: count, pct, rev };
+      });
+      eventBookingCounts.sort((a, b) => b.booked - a.booked);
+
+      const leaderContainer = document.getElementById('statsLeaderboardList');
+      leaderContainer.innerHTML = eventBookingCounts.slice(0, 6).map((e, idx) => {
+        return `
+          <div class="leader-row">
+            <span class="leader-rank">#${idx + 1}</span>
+            <div class="leader-info">
+              <div class="leader-title">${e.name}</div>
+              <div class="leader-meta">
+                <span>📍 ${e.venue.split('—')[1] || e.venue}</span>
+                <span>•</span>
+                <span>₹${e.rev.toLocaleString('en-IN')} revenue</span>
+              </div>
+            </div>
+            <div class="leader-bar-box">
+              <span style="font-size: 0.8rem; font-weight: 700; color: #ffffff;">${e.booked}/${e.seats}</span>
+              <span style="font-size: 0.72rem; color: var(--accent-cyan); margin-left: 0.25rem;">(${e.pct}%)</span>
+              <div class="leader-bar-track">
+                <div class="leader-bar-fill" style="width: ${Math.min(100, Math.max(8, e.pct))}%;"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Category Distribution
+      const catCounts = {};
+      events.forEach(e => {
+        if (!catCounts[e.cat]) catCounts[e.cat] = { events: 0, bookings: 0 };
+        catCounts[e.cat].events += 1;
+      });
+      regs.forEach(r => {
+        const ev = events.find(e => e.id === r.eventId);
+        if (ev && catCounts[ev.cat]) {
+          catCounts[ev.cat].bookings += 1;
+        }
+      });
+
+      const totalBookings = regs.length || 1;
+      const catColors = {
+        'Tech': 'linear-gradient(90deg, #6d4aff, #00e5ff)',
+        'Cultural': 'linear-gradient(90deg, #ec4899, #f43f5e)',
+        'Workshop': 'linear-gradient(90deg, #10b981, #06b6d4)',
+        'Sports': 'linear-gradient(90deg, #f59e0b, #ef4444)',
+        'Seminar': 'linear-gradient(90deg, #8b5cf6, #3b82f6)',
+        'Business': 'linear-gradient(90deg, #eab308, #10b981)',
+        'Arts': 'linear-gradient(90deg, #a855f7, #ec4899)'
+      };
+
+      const catContainer = document.getElementById('statsCategoryList');
+      catContainer.innerHTML = Object.keys(catCounts).map(cat => {
+        const data = catCounts[cat];
+        const pct = Math.round((data.bookings / totalBookings) * 100);
+        const barColor = catColors[cat] || 'var(--brand-gradient)';
+        return `
+          <div class="cat-meter-row">
+            <div class="cat-meter-head">
+              <span class="cat-meter-name">${cat} (${data.events} events)</span>
+              <span class="cat-meter-val">${data.bookings} passes &bull; ${pct}%</span>
+            </div>
+            <div class="cat-meter-track">
+              <div class="cat-meter-fill" style="width: ${pct}%; background: ${barColor};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Gate Check-in Stats
+      const checkedIn = regs.filter(r => r.checkedIn).length;
+      const pending = regs.length - checkedIn;
+      const checkInPct = regs.length > 0 ? Math.round((checkedIn / regs.length) * 100) : 0;
+      document.getElementById('statsCheckInPercentBadge').textContent = `${checkInPct}% Checked In`;
+      document.getElementById('statsCheckInMeterBar').style.width = `${checkInPct}%`;
+      document.getElementById('statsCheckedInCount').textContent = `${checkedIn} students verified at turnstiles`;
+      document.getElementById('statsPendingCheckInCount').textContent = `${pending} pending arrival`;
+
+      // 4. Campus Venues Allocation Cards
+      const venueMap = {};
+      events.forEach(e => {
+        if (!venueMap[e.venue]) venueMap[e.venue] = { events: [], capacity: 0, booked: 0 };
+        venueMap[e.venue].events.push(e);
+        venueMap[e.venue].capacity += Number(e.seats || 0);
+      });
+      regs.forEach(r => {
+        const ev = events.find(e => e.id === r.eventId);
+        if (ev && venueMap[ev.venue]) {
+          venueMap[ev.venue].booked += 1;
+        }
+      });
+
+      const venueGrid = document.getElementById('venueAllocationGrid');
+      venueGrid.innerHTML = Object.keys(venueMap).slice(0, 6).map(venueName => {
+        const v = venueMap[venueName];
+        const cleanName = venueName.replace('ZEAL Zibacar, Cambridge, MA — ', '').replace('ZEAL Zibacar — ', '');
+        const fill = v.capacity > 0 ? Math.round((v.booked / v.capacity) * 100) : 0;
+        return `
+          <div class="venue-card-row">
+            <div class="venue-icon">🏛️</div>
+            <div style="flex: 1; min-width: 0;">
+              <div class="venue-name" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${cleanName}</div>
+              <div class="venue-sub">${v.events.length} event(s) &bull; ${v.booked}/${v.capacity} seats taken (${fill}%)</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 4. Tab 2: Render Manage Events Table
+    // ---------------------------------------------------------
+    function renderEventsTable(events, regs) {
+      const q = (document.getElementById('eventSearchInput').value || '').trim().toLowerCase();
+      const cat = document.getElementById('eventCategoryFilter').value;
+
+      let filtered = events.filter(e => {
+        const matchQ = e.name.toLowerCase().includes(q) || e.venue.toLowerCase().includes(q);
+        const matchCat = cat === 'All' || e.cat.toLowerCase() === cat.toLowerCase();
+        return matchQ && matchCat;
+      });
+
+      const tbody = document.getElementById('eventsTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--ink-soft); padding: 3rem;">No events match your search criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(e => {
+        const booked = regs.filter(r => r.eventId === e.id).length;
+        const pct = e.seats > 0 ? Math.round((booked / e.seats) * 100) : 0;
+        const isSoldOut = booked >= e.seats;
+
+        const dateStr = new Date(e.date).toLocaleDateString('en-IN', {
+          month: 'short', day: 'numeric', year: 'numeric'
+        });
+
+        return `
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 0.85rem;">
+                <img src="${e.img}" alt="${e.name}" style="width: 3.2rem; height: 3.2rem; border-radius: 0.6rem; object-fit: cover;" />
+                <div>
+                  <strong style="color: #ffffff; display: block; max-width: 16rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${e.name}</strong>
+                  <span style="font-size: 0.78rem; color: var(--ink-soft);">${e.sub || ''}</span>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge badge-purple">${e.cat}</span></td>
+            <td>
+              <div style="font-size: 0.82rem; font-weight: 600; color: #ffffff;">${dateStr}</div>
+              <div style="font-size: 0.76rem; color: var(--ink-soft);">${e.time || ''}</div>
+            </td>
+            <td>
+              <span style="font-size: 0.8rem; color: var(--brand-light); display: block; max-width: 14rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${e.venue}</span>
+            </td>
+            <td>
+              <span style="font-weight: 700; color: ${e.fee === 0 ? 'var(--accent-teal)' : '#ffffff'};">${e.fee === 0 ? 'Free' : '₹' + e.fee}</span>
+            </td>
+            <td>
+              <div style="width: 7rem;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.76rem; font-family: 'JetBrains Mono', monospace;">
+                  <span>${booked}/${e.seats}</span>
+                  <span style="color: var(--accent-cyan);">${pct}%</span>
+                </div>
+                <div class="leader-bar-track" style="margin-top: 0.25rem;">
+                  <div class="leader-bar-fill" style="width: ${Math.min(100, Math.max(6, pct))}%; background: ${pct >= 100 ? 'var(--accent-rose)' : 'var(--brand-gradient)'};"></div>
+                </div>
+              </div>
+            </td>
+            <td>
+              ${isSoldOut ? '<span class="badge badge-rose">Sold Out</span>' : '<span class="badge badge-emerald">Active</span>'}
+            </td>
+            <td style="text-align: right;">
+              <div style="display: inline-flex; gap: 0.4rem;">
+                <button class="btn btn-outline btn-sm" title="View attendees" onclick="viewEventAttendees(${e.id})">👥</button>
+                <button class="btn btn-outline btn-sm" title="Edit event" onclick="openEditModal(${e.id})">✏️</button>
+                <button class="btn btn-rose btn-sm" title="Delete event" onclick="deleteEventConfirm(${e.id})">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function handleEventSearch() {
+      renderEventsTable(getEvents(), getRegs());
+    }
+
+    // ---------------------------------------------------------
+    // 5. Tab 3: Render Registered Students Table
+    // ---------------------------------------------------------
+    function renderStudentsTable(users, events, regs) {
+      // Populate Event filter dropdown if needed
+      const select = document.getElementById('studentEventFilter');
+      const currentSelected = select.value;
+      const opts = ['<option value="All">All Registered Events</option>'];
+      events.forEach(e => {
+        opts.push(`<option value="${e.id}" ${currentSelected == e.id ? 'selected' : ''}>${e.name}</option>`);
+      });
+      select.innerHTML = opts.join('');
+
+      const q = (document.getElementById('studentSearchInput').value || '').trim().toLowerCase();
+      const eventFilter = select.value;
+      const checkinFilter = document.getElementById('studentCheckinFilter').value;
+
+      let filtered = regs.filter(r => {
+        const u = users.find(user => user.email === r.email) || { name: 'Student', roll: '—', dept: 'Engineering' };
+        const ev = events.find(e => e.id === r.eventId) || { name: 'Event' };
+
+        const matchQ = (u.name || '').toLowerCase().includes(q) ||
+                       (u.email || '').toLowerCase().includes(q) ||
+                       (u.roll || '').toLowerCase().includes(q) ||
+                       (u.dept || '').toLowerCase().includes(q) ||
+                       (ev.name || '').toLowerCase().includes(q);
+
+        const matchEvent = eventFilter === 'All' || String(r.eventId) === String(eventFilter);
+
+        let matchCheckin = true;
+        if (checkinFilter === 'CheckedIn') matchCheckin = r.checkedIn === true;
+        if (checkinFilter === 'Pending') matchCheckin = !r.checkedIn;
+
+        return matchQ && matchEvent && matchCheckin;
+      });
+
+      const tbody = document.getElementById('studentsTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--ink-soft); padding: 3rem;">No registered students match current filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const u = users.find(user => user.email === r.email) || { name: r.email.split('@')[0], roll: '22CS100', dept: 'Engineering' };
+        const ev = events.find(e => e.id === r.eventId) || { name: 'Collegiate Fest', venue: 'ZEAL Zibacar' };
+        const regDate = new Date(r.registeredAt).toLocaleDateString('en-IN', {
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        const initial = (u.name || 'S').charAt(0).toUpperCase();
+
+        return `
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div style="width: 2.2rem; height: 2.2rem; border-radius: var(--radius-pill); background: var(--brand-gradient); display: grid; place-items: center; font-weight: 700; color: #ffffff; font-size: 0.85rem;">
+                  ${initial}
+                </div>
+                <div>
+                  <strong style="color: #ffffff; display: block;">${u.name}</strong>
+                  <span style="font-size: 0.76rem; color: var(--ink-soft);">${u.phone || 'Verified Phone'}</span>
+                </div>
+              </div>
+            </td>
+            <td><span style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--brand-light);">${r.email}</span></td>
+            <td>
+              <div style="color: #ffffff; font-size: 0.82rem; font-weight: 600;">${u.dept || 'Engineering'}</div>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--ink-soft);">Roll: ${u.roll || '—'}</span>
+            </td>
+            <td>
+              <strong style="color: #ffffff; display: block; max-width: 13rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${ev.name}</strong>
+              <span style="font-size: 0.76rem; color: var(--ink-soft);">${ev.venue.split('—')[0] || ev.venue}</span>
+            </td>
+            <td>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--accent-cyan);">${r.passCode || 'PASS-EVNT-' + r.eventId + '-OK'}</span>
+            </td>
+            <td>
+              <span style="font-size: 0.8rem; color: var(--ink-soft);">${regDate}</span>
+            </td>
+            <td>
+              <button class="btn btn-sm ${r.checkedIn ? 'btn-emerald' : 'btn-outline'}" onclick="toggleCheckIn('${r.email}', ${r.eventId})" title="Click to toggle check-in">
+                ${r.checkedIn ? 'Checked In ✓' : 'Pending ⏳'}
+              </button>
+            </td>
+            <td style="text-align: right;">
+              <button class="btn btn-rose btn-sm" onclick="cancelStudentPass('${r.email}', ${r.eventId})" title="Cancel and remove registration">
+                Cancel Pass
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function handleStudentSearch() {
+      renderStudentsTable(getUsers(), getEvents(), getRegs());
+    }
+
+    // Toggle Gate Check-in
+    function toggleCheckIn(email, eventId) {
+      const regs = getRegs();
+      const target = regs.find(r => r.email === email && r.eventId === eventId);
+      if (target) {
+        target.checkedIn = !target.checkedIn;
+        write('evntra_regs', regs);
+        showToast(target.checkedIn ? `Gate Check-In Confirmed for ${email}` : `Check-In reverted to Pending for ${email}`);
+        refreshAll();
+      }
+    }
+
+    // Cancel Student Pass
+    function cancelStudentPass(email, eventId) {
+      if (!confirm(`Revoke and cancel registration pass for ${email}?`)) return;
+      let regs = getRegs();
+      regs = regs.filter(r => !(r.email === email && r.eventId === eventId));
+      write('evntra_regs', regs);
+      showToast("Registration cancelled. Seat released back to pool.");
+      refreshAll();
+    }
+
+    // Switch Attendees View
+    function viewEventAttendees(eventId) {
+      switchTab('students', document.querySelectorAll('.tab-btn')[2]);
+      const select = document.getElementById('studentEventFilter');
+      if (select) {
+        select.value = String(eventId);
+        handleStudentSearch();
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 6. Tab Navigation
+    // ---------------------------------------------------------
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+      if (btn) btn.classList.add('active');
+
+      if (tabId === 'stats') document.getElementById('panelStats').classList.add('active');
+      if (tabId === 'events') document.getElementById('panelEvents').classList.add('active');
+      if (tabId === 'students') document.getElementById('panelStudents').classList.add('active');
+    }
+
+    // ---------------------------------------------------------
+    // 7. Create & Edit Event Modal Engine
+    // ---------------------------------------------------------
+    const modal = document.getElementById('eventModal');
+
+    function openCreateModal() {
+      document.getElementById('modalHeading').textContent = "Create New Campus Event";
+      document.getElementById('modalEyebrowText').textContent = "Add Collegiate Fest";
+      document.getElementById('formEventId').value = "";
+      document.getElementById('eventForm').reset();
+      document.getElementById('formDate').value = '2026-12-15';
+      document.getElementById('formSeats').value = '200';
+      document.getElementById('formFee').value = '0';
+      setPresetImg('tech');
+      modal.classList.add('active');
+    }
+
+    function openEditModal(eventId) {
+      const events = getEvents();
+      const ev = events.find(e => e.id === eventId);
+      if (!ev) return;
+
+      document.getElementById('modalHeading').textContent = "Edit Campus Event";
+      document.getElementById('modalEyebrowText').textContent = `Modifying Event #${ev.id}`;
+      document.getElementById('formEventId').value = ev.id;
+      document.getElementById('formTitle').value = ev.name;
+      document.getElementById('formSub').value = ev.sub || '';
+      document.getElementById('formCategory').value = ev.cat;
+      document.getElementById('formDate').value = ev.date ? ev.date.split('T')[0] : '2026-12-15';
+      document.getElementById('formTime').value = ev.time || '10:00 AM – 05:00 PM IST';
+      document.getElementById('formVenue').value = ev.venue;
+      document.getElementById('formFee').value = ev.fee || 0;
+      document.getElementById('formSeats').value = ev.seats || 100;
+      document.getElementById('formImg').value = ev.img;
+      document.getElementById('formDesc').value = ev.desc;
+
+      modal.classList.add('active');
+    }
+
+    function closeEventModal() {
+      modal.classList.remove('active');
+    }
+
+    function setPresetImg(type) {
+      const presets = {
+        'tech': 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1000&auto=format&fit=crop&q=80',
+        'cultural': 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=1000&auto=format&fit=crop&q=80',
+        'workshop': 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1000&auto=format&fit=crop&q=80',
+        'sports': 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=1000&auto=format&fit=crop&q=80'
+      };
+      if (presets[type]) {
+        document.getElementById('formImg').value = presets[type];
+      }
+    }
+
+    function handleEventFormSubmit(e) {
+      e.preventDefault();
+      const events = getEvents();
+      const editId = document.getElementById('formEventId').value;
+
+      const title = document.getElementById('formTitle').value.trim();
+      const sub = document.getElementById('formSub').value.trim();
+      const cat = document.getElementById('formCategory').value;
+      const date = document.getElementById('formDate').value;
+      const time = document.getElementById('formTime').value.trim();
+      const venue = document.getElementById('formVenue').value;
+      const fee = Number(document.getElementById('formFee').value) || 0;
+      const seats = Number(document.getElementById('formSeats').value) || 50;
+      const img = document.getElementById('formImg').value.trim();
+      const desc = document.getElementById('formDesc').value.trim();
+
+      if (editId) {
+        // Edit existing
+        const target = events.find(ev => ev.id === parseInt(editId, 10));
+        if (target) {
+          target.name = title;
+          target.sub = sub;
+          target.cat = cat;
+          target.date = date + 'T10:00';
+          target.time = time;
+          target.venue = venue;
+          target.fee = fee;
+          target.seats = seats;
+          target.img = img;
+          target.desc = desc;
+          showToast(`Event "${title}" updated successfully!`);
+        }
+      } else {
+        // Create new
+        const newId = events.reduce((max, ev) => Math.max(max, ev.id), 0) + 1;
+        const newEv = {
+          id: newId,
+          name: title,
+          sub: sub,
+          cat: cat,
+          date: date + 'T10:00',
+          time: time,
+          venue: venue,
+          fee: fee,
+          seats: seats,
+          img: img,
+          desc: desc
+        };
+        events.unshift(newEv);
+        showToast(`New event "${title}" published to campus catalog!`);
+      }
+
+      write('evntra_events', events);
+      closeEventModal();
+      refreshAll();
+    }
+
+    function deleteEventConfirm(eventId) {
+      const events = getEvents();
+      const ev = events.find(e => e.id === eventId);
+      if (!ev) return;
+
+      if (!confirm(`Are you sure you want to delete "${ev.name}"? This will also remove any active student registrations for this event.`)) {
+        return;
+      }
+
+      const updatedEvents = events.filter(e => e.id !== eventId);
+      write('evntra_events', updatedEvents);
+
+      let regs = getRegs();
+      regs = regs.filter(r => r.eventId !== eventId);
+      write('evntra_regs', regs);
+
+      showToast(`Event #${eventId} removed.`);
+      refreshAll();
+    }
+
+    // ---------------------------------------------------------
+    // 8. Export CSV Roster Engine
+    // ---------------------------------------------------------
+    function exportStudentsCSV() {
+      const users = getUsers();
+      const events = getEvents();
+      const regs = getRegs();
+
+      if (regs.length === 0) {
+        alert("No registrations available to export.");
+        return;
+      }
+
+      const rows = [
+        ["Student Name", "Email", "Department", "Roll Number", "Phone", "Event Title", "Campus Venue", "Pass Code", "Registration Date", "Gate Status"]
+      ];
+
+      regs.forEach(r => {
+        const u = users.find(user => user.email === r.email) || { name: 'Student', roll: '—', dept: 'Engineering', phone: '' };
+        const ev = events.find(e => e.id === r.eventId) || { name: 'Event', venue: 'ZEAL Zibacar' };
+        rows.push([
+          `"${u.name}"`,
+          `"${r.email}"`,
+          `"${u.dept || ''}"`,
+          `"${u.roll || ''}"`,
+          `"${u.phone || ''}"`,
+          `"${ev.name}"`,
+          `"${ev.venue}"`,
+          `"${r.passCode || ''}"`,
+          `"${new Date(r.registeredAt).toLocaleString('en-IN')}"`,
+          `"${r.checkedIn ? 'Checked In' : 'Pending'}"`
+        ]);
+      });
+
+      const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `zeal_zibacar_event_registrations_${new Date().toISOString().split('T')[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      showToast("Registrations roster exported as CSV!");
+    }
+
+    // ---------------------------------------------------------
+    // 9. Toast Notification Helper
+    // ---------------------------------------------------------
+    let toastTimeout;
+    function showToast(msg) {
+      const el = document.getElementById('ownerToast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.add('active');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove('active'), 3500);
+    }
+
+    // ---------------------------------------------------------
+    // 10. Owner Hub Authentication & Security Guard (CR7 Only)
+    // ---------------------------------------------------------
+    const AUTHORIZED_OWNERS = [
+      {
+        name: 'CR7',
+        role: 'Chief Campus Executive & Director',
+        email: 'cr7@zibacar.in',
+        username: 'cr7',
+        password: 'cr7',
+        badge: 'Owner & Director'
+      }
+    ];
+
+    function getOwnerSession() {
+      let s = read('evntra_owner_session', null);
+      if (!s) {
+        s = getCookie('evntra_owner_session');
+      }
+      if (!s) return null;
+      if (typeof s === 'string') {
+        try {
+          s = JSON.parse(s);
+        } catch {
+          s = { email: s, username: 'cr7', name: 'CR7' };
+        }
+      }
+      return s;
+    }
+
+    function checkOwnerAuth() {
+      const session = getOwnerSession();
+      const gateScreen = document.getElementById('ownerLoginGateScreen');
+      const dashShell = document.getElementById('ownerDashboardShell');
+      const identityLabel = document.getElementById('activeOwnerIdentityLabel');
+
+      const isValidCR7 = session && (
+        (session.email && session.email.toLowerCase() === 'cr7@zibacar.in') ||
+        (session.username && session.username.toLowerCase() === 'cr7') ||
+        session.name === 'CR7' ||
+        (typeof session === 'string' && (session.toLowerCase() === 'cr7@zibacar.in' || session.toLowerCase() === 'cr7'))
+      );
+
+      if (isValidCR7) {
+        if (gateScreen) gateScreen.style.display = 'none';
+        if (dashShell) dashShell.style.display = 'block';
+        if (identityLabel) {
+          identityLabel.textContent = `👑 CR7 (cr7@zibacar.in)`;
+        }
+        refreshAll();
+      } else {
+        if (session) {
+          try { localStorage.removeItem('evntra_owner_session'); } catch {}
+          try { localStorage.removeItem('evntra_owner_token'); } catch {}
+          deleteCookie('evntra_owner_session');
+          deleteCookie('evntra_owner_token');
+        }
+        if (gateScreen) gateScreen.style.display = 'grid';
+        if (dashShell) dashShell.style.display = 'none';
+      }
+    }
+
+    function handleOwnerGateLogin(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const userEl = document.getElementById('gateLoginUser');
+      const passEl = document.getElementById('gateLoginPass');
+      const userVal = (userEl ? userEl.value : '').trim().toLowerCase();
+      const passVal = (passEl ? passEl.value : '').trim();
+      const errBox = document.getElementById('ownerGateError');
+
+      const isUserMatch = (userVal === 'cr7@zibacar.in' || userVal === 'cr7');
+      const isPassMatch = (passVal.toLowerCase() === 'cr7' || passVal.toLowerCase() === 'siuu7');
+
+      if (isUserMatch && isPassMatch) {
+        if (errBox) errBox.style.display = 'none';
+        const sessionData = {
+          name: 'CR7',
+          role: 'Chief Campus Executive & Director',
+          email: 'cr7@zibacar.in',
+          username: 'cr7',
+          badge: 'Owner & Director',
+          token: 'AUTH-ZIBACAR-OWNER-' + Date.now(),
+          loginTime: new Date().toISOString()
+        };
+        write('evntra_owner_session', sessionData);
+        setCookie('evntra_owner_session', sessionData, 30);
+        setCookie('evntra_owner_token', sessionData.token, 30);
+
+        // Ping backend API if available
+        try {
+          fetch('/api/owner/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: userVal, password: passVal })
+          }).catch(() => {});
+        } catch (_) {}
+
+        showToast("Welcome back, CR7! Owner Hub unlocked.");
+        checkOwnerAuth();
+      } else {
+        if (errBox) {
+          errBox.style.display = 'block';
+          errBox.textContent = 'Access Denied: Invalid administrative credentials. Only verified account CR7 is authorized.';
+        }
+        showToast('Authentication failed: Invalid owner credentials.');
+      }
+    }
+
+    function quickLoginAsCR7() {
+      fillGateCredentials('cr7@zibacar.in', 'cr7');
+      handleOwnerGateLogin(new Event('submit'));
+    }
+
+    function lockOwnerHub() {
+      // 1. Wipe client-side storage keys completely
+      try { localStorage.removeItem('evntra_owner_session'); } catch {}
+      try { localStorage.removeItem('evntra_owner_token'); } catch {}
+      try { sessionStorage.removeItem('evntra_owner_session'); } catch {}
+      try { sessionStorage.removeItem('evntra_owner_token'); } catch {}
+      write('evntra_owner_session', null);
+
+      // 2. Clear authentication cookies
+      deleteCookie('evntra_owner_session');
+      deleteCookie('evntra_owner_token');
+
+      // 3. Inform backend API to revoke cookies
+      try {
+        fetch('/api/owner/logout', { method: 'POST' }).catch(() => {});
+      } catch (_) {}
+
+      // 4. Reset login gate input fields
+      const userEl = document.getElementById('gateLoginUser');
+      const passEl = document.getElementById('gateLoginPass');
+      if (userEl) userEl.value = '';
+      if (passEl) passEl.value = '';
+      const errBox = document.getElementById('ownerGateError');
+      if (errBox) errBox.style.display = 'none';
+
+      // 5. Update view states immediately
+      const gateScreen = document.getElementById('ownerLoginGateScreen');
+      const dashShell = document.getElementById('ownerDashboardShell');
+      if (gateScreen) gateScreen.style.display = 'grid';
+      if (dashShell) dashShell.style.display = 'none';
+
+      // 6. Give user clear visual feedback
+      showToast('🔒 Owner Hub locked. You have signed out successfully.');
+    }
+
+    function fillGateCredentials(u, p) {
+      const userEl = document.getElementById('gateLoginUser');
+      const passEl = document.getElementById('gateLoginPass');
+      if (userEl) userEl.value = u;
+      if (passEl) passEl.value = p;
+      const errBox = document.getElementById('ownerGateError');
+      if (errBox) errBox.style.display = 'none';
+    }
+
+    // Modal click-outside and keyboard dismiss
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeEventModal();
+    });
+    const modalEl = document.getElementById('eventModal');
+    if (modalEl) {
+      modalEl.addEventListener('click', (e) => {
+        if (e.target === modalEl) closeEventModal();
+      });
+    }
+
+    // Explicitly expose all controllers to global window scope
+    window.handleOwnerGateLogin = handleOwnerGateLogin;
+    window.fillGateCredentials = fillGateCredentials;
+    window.quickLoginAsCR7 = quickLoginAsCR7;
+    window.lockOwnerHub = lockOwnerHub;
+    window.logoutOwner = lockOwnerHub;
+    window.signoutOwner = lockOwnerHub;
+    window.ownerSignOut = lockOwnerHub;
+    window.switchTab = switchTab;
+    window.openCreateModal = openCreateModal;
+    window.openEditModal = openEditModal;
+    window.closeEventModal = closeEventModal;
+    window.setPresetImg = setPresetImg;
+    window.handleEventFormSubmit = handleEventFormSubmit;
+    window.deleteEventConfirm = deleteEventConfirm;
+    window.handleEventSearch = handleEventSearch;
+    window.handleStudentSearch = handleStudentSearch;
+    window.toggleCheckIn = toggleCheckIn;
+    window.cancelStudentPass = cancelStudentPass;
+    window.viewEventAttendees = viewEventAttendees;
+    window.exportStudentsCSV = exportStudentsCSV;
+    window.showToast = showToast;
+    window.checkOwnerAuth = checkOwnerAuth;
+    window.refreshAll = refreshAll;
+
+    // Attach click listeners to all sign-out triggers
+    const signOutBtn = document.getElementById('ownerSignOutBtn');
+    if (signOutBtn) {
+      signOutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        lockOwnerHub();
+      });
+    }
+
+    // Initial Security Check on Page Load
+    checkOwnerAuth();
+  </script>
+</body>
+</html>

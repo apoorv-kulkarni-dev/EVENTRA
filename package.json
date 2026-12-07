@@ -1,0 +1,17 @@
+{
+  "name": "evntra-fullstack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Root workspace scripts to run EVNTRA backend and frontend together or independently",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "start": "node scripts/dev.js --prod",
+    "backend": "npm --prefix server run dev",
+    "backend:start": "npm --prefix server start",
+    "backend:install": "npm --prefix server install",
+    "frontend": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "frontend:preview": "npm --prefix frontend run preview",
+    "frontend:install": "npm --prefix frontend install"
+  }
+}
