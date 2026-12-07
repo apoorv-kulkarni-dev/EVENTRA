@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { API_BASE } from '../config';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import { fetchLanNetworkInfo, buildShareOrigin, buildPassVerifyUrl } from '../utils/network';
+import { initNotificationAudioUnlock, playBookingNotificationSound } from '../utils/sound';
 import { useAuth } from './AuthContext';
 import { useSocket } from './SocketContext';
 
@@ -27,6 +28,44 @@ export const EventsProvider = ({ children }) => {
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [apiError, setApiError] = useState('');
   const [lanOrigin, setLanOrigin] = useState(() => buildShareOrigin(''));
+  const seenNotifKeysRef = useRef(new Set());
+
+  const triggerIncomingNotification = useCallback((rawNotif) => {
+    if (!isOwnerAuthenticated || !rawNotif) return;
+
+    const notifId = String(rawNotif._id || rawNotif.id || '');
+    const passCode = rawNotif.passCode || rawNotif.pass_code || '';
+    const normalized = {
+      ...rawNotif,
+      _id: notifId,
+      id: notifId,
+      eventTitle: rawNotif.eventTitle || rawNotif.event_title || '',
+      userName: rawNotif.userName || rawNotif.user_name || '',
+      userEmail: rawNotif.userEmail || rawNotif.user_email || '',
+      passCode,
+      createdAt: rawNotif.createdAt || rawNotif.created_at || new Date().toISOString()
+    };
+
+    const dedupeKey = notifId || `${normalized.type || 'NEW_BOOKING'}:${passCode}`;
+    if (dedupeKey && seenNotifKeysRef.current.has(dedupeKey)) {
+      return;
+    }
+    if (dedupeKey) {
+      seenNotifKeysRef.current.add(dedupeKey);
+      if (seenNotifKeysRef.current.size > 100) {
+        const firstKey = seenNotifKeysRef.current.values().next().value;
+        seenNotifKeysRef.current.delete(firstKey);
+      }
+    }
+
+    setNotifications(prev => [normalized, ...prev.filter(n => String(n._id || n.id) !== notifId)]);
+    setUnreadNotifsCount(prev => prev + 1);
+    setRecentNotification(normalized);
+    playBookingNotificationSound();
+    setTimeout(() => {
+      setRecentNotification(current => (String(current?._id || current?.id) === notifId ? null : current));
+    }, 7000);
+  }, [isOwnerAuthenticated]);
 
   // 1. Fetch Events
   const fetchEvents = useCallback(async () => {
@@ -128,6 +167,7 @@ export const EventsProvider = ({ children }) => {
   }, [isOwnerAuthenticated, ownerToken, logoutOwner]);
 
   useEffect(() => {
+    initNotificationAudioUnlock();
     fetchEvents();
     fetchLanNetworkInfo(API_BASE).then((info) => {
       if (info?.primaryIp) {
@@ -206,13 +246,7 @@ export const EventsProvider = ({ children }) => {
     };
 
     const handleNewNotification = (notification) => {
-      if (!isOwnerAuthenticated) return;
-      setNotifications(prev => [notification, ...prev.filter(n => (n._id || n.id) !== (notification._id || notification.id))]);
-      setUnreadNotifsCount(prev => prev + 1);
-      setRecentNotification(notification);
-      setTimeout(() => {
-        setRecentNotification(current => ((current?._id || current?.id) === (notification._id || notification.id) ? null : current));
-      }, 7000);
+      triggerIncomingNotification(notification);
     };
 
     const handleBookingUpdated = (updatedBooking) => {
@@ -242,11 +276,16 @@ export const EventsProvider = ({ children }) => {
       socket.off('notification:new', handleNewNotification);
       socket.off('booking:updated', handleBookingUpdated);
     };
-  }, [socket, isOwnerAuthenticated, isUserAuthenticated]);
+  }, [socket, isOwnerAuthenticated, isUserAuthenticated, triggerIncomingNotification]);
 
   // Optional Supabase Realtime Subscription when configured
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
+
+    const activeToken = ownerToken || userToken;
+    if (activeToken && typeof supabase.realtime?.setAuth === 'function') {
+      supabase.realtime.setAuth(activeToken);
+    }
 
     const channel = supabase
       .channel('evntra-realtime-sync')
@@ -269,7 +308,12 @@ export const EventsProvider = ({ children }) => {
       channel.on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'notifications' },
-        () => fetchNotifications()
+        (payload) => {
+          if (payload?.new) {
+            triggerIncomingNotification(payload.new);
+          }
+          fetchNotifications();
+        }
       );
     }
 
@@ -278,7 +322,7 @@ export const EventsProvider = ({ children }) => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [isUserAuthenticated, isOwnerAuthenticated, fetchEvents, fetchUserBookings, fetchAllBookings, fetchNotifications]);
+  }, [isUserAuthenticated, isOwnerAuthenticated, userToken, ownerToken, fetchEvents, fetchUserBookings, fetchAllBookings, fetchNotifications, triggerIncomingNotification]);
 
   // Lookup map for already-booked events by the logged-in student
   const myBookingsByEventId = useMemo(() => {

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { X, Ticket, CheckCircle2, User, Mail, Hash, BookOpen, Phone, AlertCircle, Printer } from 'lucide-react';
 import { useEvents } from '../context/EventsContext';
 import { useAuth } from '../context/AuthContext';
+import { playRegistrationSuccessSound } from '../utils/sound';
 import QRCodeCanvas from './QRCodeCanvas';
 
 const RegistrationModal = ({ event, onClose, onRegisteredSuccess }) => {
@@ -100,6 +101,7 @@ const RegistrationModal = ({ event, onClose, onRegisteredSuccess }) => {
       );
 
       setCreatedPass(pass);
+      playRegistrationSuccessSound();
       if (onRegisteredSuccess) {
         onRegisteredSuccess(pass);
       }

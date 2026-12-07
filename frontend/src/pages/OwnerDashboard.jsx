@@ -20,8 +20,15 @@ import {
   Check,
   QrCode,
   Download,
-  AlertCircle
+  AlertCircle,
+  Volume2,
+  VolumeX
 } from 'lucide-react';
+import {
+  isNotificationSoundEnabled,
+  setNotificationSoundEnabled,
+  playBookingNotificationSound
+} from '../utils/sound';
 
 const OwnerDashboard = () => {
   const { ownerUser, isOwnerAuthenticated, logoutOwner } = useAuth();
@@ -47,6 +54,7 @@ const OwnerDashboard = () => {
   const [bookingSearch, setBookingSearch] = useState('');
   const [filterEventId, setFilterEventId] = useState('all');
   const [showNotifDrawer, setShowNotifDrawer] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(() => isNotificationSoundEnabled());
 
   // Quick pass verify bar state
   const [verifyCodeInput, setVerifyCodeInput] = useState('');
@@ -236,6 +244,14 @@ const OwnerDashboard = () => {
     URL.revokeObjectURL(url);
   };
 
+  const handleToggleSound = () => {
+    const next = setNotificationSoundEnabled(!soundEnabled);
+    setSoundEnabled(next);
+    if (next) {
+      playBookingNotificationSound({ force: true });
+    }
+  };
+
   return (
     <div className="owner-dashboard-container">
       {recentNotification && (
@@ -281,6 +297,16 @@ const OwnerDashboard = () => {
         </div>
 
         <div className="owner-top-actions">
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={handleToggleSound}
+            title={soundEnabled ? 'Mute registration alert sound' : 'Enable registration alert sound'}
+          >
+            {soundEnabled ? <Volume2 size={16} style={{ color: 'var(--accent-cyan)' }} /> : <VolumeX size={16} />}
+            <span>{soundEnabled ? 'Sound On' : 'Muted'}</span>
+          </button>
+
           <button
             className="btn btn-outline btn-sm notif-bell-btn"
             onClick={() => setShowNotifDrawer(!showNotifDrawer)}
@@ -475,7 +501,15 @@ const OwnerDashboard = () => {
                   const evId = event._id || event.id;
                   const regCount = allBookings.filter(r => (r.event?._id || r.event) === evId).length;
 
-                  return (
+                  const handleToggleSound = () => {
+    const next = setNotificationSoundEnabled(!soundEnabled);
+    setSoundEnabled(next);
+    if (next) {
+      playBookingNotificationSound({ force: true });
+    }
+  };
+
+  return (
                     <tr key={evId}>
                       <td>
                         <div className="table-event-cell">
@@ -606,7 +640,15 @@ const OwnerDashboard = () => {
                 {filteredRegistrations.length > 0 ? (
                   filteredRegistrations.map(reg => {
                     const ev = reg.event || events.find(e => (e._id || e.id) === reg.event) || { title: 'Campus Event' };
-                    return (
+                    const handleToggleSound = () => {
+    const next = setNotificationSoundEnabled(!soundEnabled);
+    setSoundEnabled(next);
+    if (next) {
+      playBookingNotificationSound({ force: true });
+    }
+  };
+
+  return (
                       <tr key={reg._id || reg.id}>
                         <td>
                           <div>
