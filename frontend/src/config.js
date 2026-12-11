@@ -44,7 +44,11 @@ export const API_BASE = (
   (useSameOriginApi ? '/api' : `${rawBackendUrl}/api`)
 ).replace(/\/+$/, '');
 
+const isBrowserLocal =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
 export const SOCKET_SERVER_URL = (
   import.meta.env.VITE_SOCKET_URL ||
-  (import.meta.env.DEV ? browserOrigin : rawBackendUrl)
+  (import.meta.env.DEV && !isBrowserLocal ? browserOrigin : rawBackendUrl)
 ).replace(/\/+$/, '');
